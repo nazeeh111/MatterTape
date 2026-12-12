@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+export MPLCONFIGDIR="$PWD/.mpl-cache"
+if command -v stackplus-run >/dev/null; then exec stackplus-run cad python "$@"; fi
+exec python3 "$@"

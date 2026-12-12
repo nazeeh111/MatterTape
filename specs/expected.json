@@ -1,0 +1,17 @@
+{
+  "-": "clear",
+  "A": "clear",
+  "B": "amber",
+  "AA": "clear",
+  "AB": "amber",
+  "BA": "violet",
+  "BB": "clear",
+  "AAA": "clear",
+  "AAB": "amber",
+  "ABA": "violet",
+  "ABB": "clear",
+  "BAA": "amber",
+  "BAB": "violet",
+  "BBA": "clear",
+  "BBB": "amber"
+}

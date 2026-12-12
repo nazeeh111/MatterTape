@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="422" viewBox="0 0 1240 422">
+<title>Same counts, different order</title>
+<desc>ABA and BAA finish at two distinct displacements with different aperture patterns.</desc>
+<rect width="1240" height="422" rx="16" fill="#0d2832"/>
+<g font-family="monospace" fill="#edf5ef">
+<text x="48" y="56" font-size="22" fill="#a4c6cb" font-weight="400">PRESS ORDER</text>
+<text x="379" y="56" font-size="22" fill="#a4c6cb" font-weight="400">TAPE TRAVEL  /  mm</text>
+<text x="786" y="56" font-size="22" fill="#a4c6cb" font-weight="400">SEVEN WINDOWS</text>
+<rect x="46" y="105" width="72" height="82" rx="8" fill="#60e1c1"/>
+<text x="68" y="162" font-size="46" fill="#0d2832" font-weight="700">A</text>
+<rect x="137" y="105" width="72" height="82" rx="8" fill="#ffb663"/>
+<text x="159" y="162" font-size="46" fill="#0d2832" font-weight="700">B</text>
+<rect x="228" y="105" width="72" height="82" rx="8" fill="#60e1c1"/>
+<text x="250" y="162" font-size="46" fill="#0d2832" font-weight="700">A</text>
+<text x="378" y="155" font-size="32" fill="#edf5ef" font-weight="400">30</text>
+<text x="450" y="153" font-size="30" fill="#8daeb4" font-weight="400">→</text>
+<text x="504" y="155" font-size="32" fill="#edf5ef" font-weight="400">90</text>
+<text x="576" y="153" font-size="30" fill="#8daeb4" font-weight="400">→</text>
+<text x="630" y="155" font-size="32" fill="#edf5ef" font-weight="400">142.5</text>
+<rect x="789" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="801" y="194" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="848" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="860" y="194" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="907" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="919" y="194" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="966" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="978" y="194" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="1025" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="1037" y="194" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="1084" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="1096" y="194" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="1143" y="110" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="1155" y="194" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="46" y="240" width="72" height="82" rx="8" fill="#ffb663"/>
+<text x="68" y="297" font-size="46" fill="#0d2832" font-weight="700">B</text>
+<rect x="137" y="240" width="72" height="82" rx="8" fill="#60e1c1"/>
+<text x="159" y="297" font-size="46" fill="#0d2832" font-weight="700">A</text>
+<rect x="228" y="240" width="72" height="82" rx="8" fill="#60e1c1"/>
+<text x="250" y="297" font-size="46" fill="#0d2832" font-weight="700">A</text>
+<text x="378" y="290" font-size="32" fill="#edf5ef" font-weight="400">60</text>
+<text x="450" y="288" font-size="30" fill="#8daeb4" font-weight="400">→</text>
+<text x="504" y="290" font-size="32" fill="#edf5ef" font-weight="400">105</text>
+<text x="576" y="288" font-size="30" fill="#8daeb4" font-weight="400">→</text>
+<text x="630" y="290" font-size="32" fill="#edf5ef" font-weight="400">157.5</text>
+<rect x="789" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="801" y="329" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="848" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="860" y="329" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="907" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="919" y="329" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="966" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="978" y="329" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="1025" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#ecf4ee"/>
+<text x="1037" y="329" font-size="25" fill="#edf5ef" font-weight="400">1</text>
+<rect x="1084" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="1096" y="329" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<rect x="1143" y="245" width="40" height="51" rx="3" stroke="#95b7be" stroke-width="2" fill="#0d2832"/>
+<text x="1155" y="329" font-size="25" fill="#edf5ef" font-weight="400">0</text>
+<path d="M46 215H1194M46 355H1194" stroke="#3e6169" stroke-width="2"/>
+<text x="47" y="398" font-size="21" fill="#a4c6cb" font-weight="400">MATTERTAPE    /    MODEL READOUT</text>
+<text x="782" y="398" font-size="21" fill="#a4c6cb" font-weight="400">FILLED = 1</text>
+</g></svg>

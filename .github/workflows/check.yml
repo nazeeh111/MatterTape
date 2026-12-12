@@ -1,0 +1,21 @@
+name: Audit the tape
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check geometry, error correction, and the readout bounds
+        run: |
+          python3 check.py
+          python3 sweep.py
+          python3 optimize.py
+          python3 tests.py
+          test "$(python3 check.py exact 0100110)" = ABA
+          python3 demo.py | diff -u protocol/replay.txt -
+          git diff --exit-code -- builds

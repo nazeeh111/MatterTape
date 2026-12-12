@@ -1,0 +1,13 @@
+parent,key,phase,key_at_risk,crossed_faces,steps,max_lift_mm,end_lift_mm
+-,A,drive,B,1,600,1.35,0
+-,A,return,A,1,1270,1.35,0
+-,B,drive,A,2,1200,1.35,0
+-,B,return,B,2,1270,1.35,0
+A,A,drive,B,1,900,1.35,0
+A,A,return,A,1,1270,1.35,0
+A,B,drive,A,1,1200,1.35,0
+A,B,return,B,1,1270,1.35,0
+B,A,drive,B,0,900,0,0
+B,A,return,A,0,1270,0,0
+B,B,drive,A,0,1200,0,0
+B,B,return,B,0,1270,0,0

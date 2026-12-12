@@ -1,0 +1,22 @@
+{
+  "depth": 3,
+  "rule": "moore",
+  "start": "s",
+  "states": {
+    "s": {
+      "A": "s",
+      "B": "t",
+      "out": "clear"
+    },
+    "t": {
+      "A": "u",
+      "B": "s",
+      "out": "amber"
+    },
+    "u": {
+      "A": "t",
+      "B": "u",
+      "out": "violet"
+    }
+  }
+}

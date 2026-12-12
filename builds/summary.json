@@ -1,0 +1,78 @@
+{
+  "fixture": {
+    "positions": 7,
+    "outputs": 7,
+    "radius_one": 56,
+    "edges": 6,
+    "changes": 18,
+    "row_crossing_changes": 54,
+    "blank_gap_changes": 100,
+    "corners": 48,
+    "travel_mm": 150.0,
+    "pits": 22,
+    "parts": 9,
+    "cm3": 63.363,
+    "bbox_mm": [
+      166.75,
+      120.0,
+      15.2
+    ]
+  },
+  "exact": {
+    "positions": 15,
+    "outputs": 15,
+    "radius_one": 120,
+    "edges": 14,
+    "changes": 43,
+    "row_crossing_changes": 239,
+    "blank_gap_changes": 453,
+    "corners": 1792,
+    "travel_mm": 750.0,
+    "pits": 49,
+    "parts": 11,
+    "cm3": 93.102,
+    "bbox_mm": [
+      376.0,
+      120.0,
+      15.2
+    ]
+  },
+  "holdout": {
+    "positions": 15,
+    "outputs": 3,
+    "radius_one": 24,
+    "edges": 14,
+    "changes": 30,
+    "row_crossing_changes": 174,
+    "blank_gap_changes": 204,
+    "corners": 1792,
+    "travel_mm": 750.0,
+    "pits": 24,
+    "parts": 11,
+    "cm3": 93.272,
+    "bbox_mm": [
+      376.0,
+      120.0,
+      15.2
+    ]
+  },
+  "repeat": {
+    "positions": 15,
+    "outputs": 15,
+    "radius_one": 195,
+    "edges": 14,
+    "changes": 45,
+    "row_crossing_changes": 393,
+    "blank_gap_changes": 783,
+    "corners": 1792,
+    "travel_mm": 750.0,
+    "pits": 87,
+    "parts": 11,
+    "cm3": 92.666,
+    "bbox_mm": [
+      376.0,
+      120.0,
+      15.2
+    ]
+  }
+}

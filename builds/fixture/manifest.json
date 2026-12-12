@@ -1,0 +1,154 @@
+{
+  "build123d": "0.13.0",
+  "sha256": {
+    "tape_model.py": "b490053c99c817d212b5ec358ab6d57342ebd15698db858b3bb91f9d60fd29bb",
+    "compiler.py": "320bca7ed9752112f23e3f921de4d4c52735012b2ba4ed379f7cf9ef6777964d",
+    "keyB.stl": "9833d584787dd925984d604fbd7d74c25abe39050c814cade0512ca9565c6393",
+    "keyA.stl": "5e2cd9b9181243f0a0d8b4c7819b9f7a76fee585e19dff8e994ea3bb56f470ff",
+    "zero.stl": "8242d92a45add7eee36ed5f5915c6b991a0c5e067a36d66de9c6d24e44e0528c",
+    "rack.stl": "d2c3f3efe012cfa492818d2d7ea7635c963da8a704e2b5dc4c624fbe60b8652b",
+    "outB.stl": "6666502f0106c430aa262e50aa3fa841fb062fe061b2dc987ce8f91e8925cd3d",
+    "outA.stl": "cb994a63c3e88299ad39080feb42b7c2577163ddeec537ef6483e3e985e32d24",
+    "mask.stl": "2b4fab305588d80b7470be6c2ea4326db7cb21da64068577a4e4cd1bcec65395",
+    "railB.stl": "8c2fecb092605160654b8efc1778f7a8c9655e7798613ca15897099ba7c1ab24",
+    "railA.stl": "46ad9dca37d84cb425f8ad8c31f73b3467e60fe8d053690377d2454b88cada5c",
+    "assembly.step": "afba7647ef2955cdb40f094c88914cb36f7ee8eae2359e409598262e27d1915a",
+    "tape.json": "ccd8fdf17225dbeb94a92dd3fa6ed2d03d49d9d18a2f7522598f69e73131cfe2"
+  },
+  "interfaces": [],
+  "parts": {
+    "rack": {
+      "size": [
+        72.0,
+        64.0,
+        5.6
+      ],
+      "min": [
+        0.0,
+        -32.0,
+        0.0
+      ],
+      "mm3": 11059.36,
+      "triangles": 460
+    },
+    "mask": {
+      "size": [
+        10.0,
+        120.0,
+        7.400000000000011
+      ],
+      "min": [
+        61.0,
+        -60.0,
+        3.599999999999996
+      ],
+      "mm3": 5727.36,
+      "triangles": 168
+    },
+    "zero": {
+      "size": [
+        4.0,
+        64.0,
+        2.8
+      ],
+      "min": [
+        -4.0,
+        -32.0,
+        0.0
+      ],
+      "mm3": 716.8,
+      "triangles": 12
+    },
+    "railA": {
+      "size": [
+        152.75,
+        27.6,
+        8.0
+      ],
+      "min": [
+        -34.75,
+        32.4,
+        0.0
+      ],
+      "mm3": 17548.44,
+      "triangles": 44
+    },
+    "keyA": {
+      "size": [
+        113.0,
+        23.35,
+        12.399999999999999
+      ],
+      "min": [
+        -30.75,
+        30.65,
+        2.8
+      ],
+      "mm3": 5185.104,
+      "triangles": 60
+    },
+    "outA": {
+      "size": [
+        14.0,
+        5.0,
+        2.8
+      ],
+      "min": [
+        118.0,
+        32.4,
+        0.0
+      ],
+      "mm3": 196.0,
+      "triangles": 12
+    },
+    "railB": {
+      "size": [
+        152.75,
+        27.60000000000001,
+        8.0
+      ],
+      "min": [
+        -34.75,
+        -60.00000000000001,
+        0.0
+      ],
+      "mm3": 17548.44,
+      "triangles": 44
+    },
+    "keyB": {
+      "size": [
+        113.0,
+        23.35,
+        12.399999999999999
+      ],
+      "min": [
+        -30.75,
+        -54.0,
+        2.8
+      ],
+      "mm3": 5185.104,
+      "triangles": 60
+    },
+    "outB": {
+      "size": [
+        14.0,
+        5.0,
+        2.8
+      ],
+      "min": [
+        118.0,
+        -37.4,
+        0.0
+      ],
+      "mm3": 196.0,
+      "triangles": 12
+    }
+  },
+  "volume_cm3": 63.362608,
+  "bbox_mm": [
+    166.75,
+    120.0,
+    15.2
+  ],
+  "valid": true
+}

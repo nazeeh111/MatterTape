@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+d="builds/$1"
+./run-cad compiler.py "specs/$2.json" "$d" --cad ${3:-}
+if [ -f .agents/skills/lab-hardware-cad/scripts/snapshot.py ]; then
+ ./run-cad .agents/skills/lab-hardware-cad/scripts/snapshot.py "$d/assembly.step" --out "$d/views.png" --dpi 72
+fi
