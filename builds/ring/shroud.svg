@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464mm" height="150mm" viewBox="0 0 464 150">
+<g transform="translate(12 12)" fill="none" stroke="black" stroke-width="0.18">
+<path d="M0 0V-12H440V0h12v126h-12v12H0v-12h-12V0Z"/>
+<rect x="0" y="0" width="440" height="126" stroke="#2775a1" stroke-dasharray="3,2"/>
+<rect x="111.25" y="6" width="75.75" height="16"/>
+<rect x="111.25" y="104" width="75.75" height="16"/>
+<rect x="234.0" y="36" width="4" height="54"/>
+</g>
+<g font-family="sans-serif" font-size="4">
+<text x="126.25" y="43">A   →</text><text x="126.25" y="109">B   →</text>
+<text x="254.0" y="89.60000000000001">1</text>
+<text x="254.0" y="63.199999999999996">7</text>
+<path d="M255.0 85.2V65.8l-1.5 2m1.5 -2l1.5 2" fill="none" stroke="black" stroke-width=".35"/>
+<text x="20" y="70">MatterTape</text><path d="M20 80h50" stroke="black" stroke-width=".35"/>
+<text x="20" y="86">50 mm</text></g></svg>

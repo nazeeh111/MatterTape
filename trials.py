@@ -1,74 +1,330 @@
-"""Generate private operator and shuffled reader sheets, score joined records."""
+"""Plan blind trials and attribute failures. No empirical results are bundled."""
+from collections import Counter, defaultdict
+from itertools import combinations, product
+from math import isfinite
 from pathlib import Path
-from itertools import product
-import csv,random,sys,json
-from check import dist,decode
+import argparse
+import csv
+import json
+import random
+from check import BUILDS, CONTROLS, histories, dist, decode
 
-def save(path,fields,rows):
-    with path.open('x') as f:
-        w=csv.DictWriter(f,fieldnames=fields.split());w.writeheader();w.writerows(rows)
-def schedule(folder,seed):
-    rng=random.Random(seed)
-    folder.mkdir(parents=True,exist_ok=False)
-    jobs=[]; reader=[]
-    def add(phase,build,wear,mount,rate,h,key='-',pct=100):
-        token=f'{rng.getrandbits(64):016x}'
-        jobs.append(dict(id=token,phase=phase,build=build,wear=wear,mount=mount,rate=rate,
-                        history=h or '-',probe=key,percent=pct))
-        for delay in [2,60,3600] if phase=='full' and rate=='slow' and mount==2 and h in ('A','AA','ABA','BAA') else [2,60]:
-            reader.append(dict(crop=f'{rng.getrandbits(64):016x}',id=token,seconds=delay))
-    histories=[''.join(p) for i in range(4) for p in product('AB',repeat=i)]
-    for build in (1,2,3):
-        for wear in (0,504):
-            for mount in (1,2):
-                block=list(product(['slow','fast'],histories));rng.shuffle(block)
-                for rate,h in block:add('full',build,wear,mount,rate,h)
-            block=list(product(histories[:7],'AB',[1,50,90]));rng.shuffle(block)
-            for h,k,p in block:add('partial',build,wear,2,'slow',h,k,p)
-    assert len(jobs)==len({j['id'] for j in jobs})==612
-    rng.shuffle(reader)
-    assert len({r['crop'] for r in reader})==len(reader)
-    save(folder/'operator.csv','id phase build wear mount rate history probe percent',jobs)
-    save(folder/'link.csv','crop id seconds',reader)
-    save(folder/'reader.csv','crop bits',[dict(crop=r['crop']) for r in reader])
-    save(folder/'metrology.csv','crop x_mm optical_bits video notes',[dict(crop=r['crop']) for r in reader])
-    save(folder/'strokes.csv','id step key start_mm peak_pct held_mm released_mm peak_N pickups home_s video notes',[])
-    save(folder/'reset.csv','id work_mJ zero_mm notes',[])
-    print('planned',len(jobs),'runs',len(reader),'crops')
+STROKE = {'fixture': 31.75, 'native': 74., 'native2': 70.}
+LIMIT = {'native': .15, 'native2': .20}
+ARMS = BUILDS + CONTROLS
+
+
+def save(path, fields, rows):
+    with path.open('x', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=fields.split())
+        w.writeheader()
+        w.writerows(rows)
+
+
+def schedule(folder, seed, arm='exact'):
+    # The command order uses only the study seed. Labels and reader shuffle use
+    # an independent arm-specific stream. Never distribute a seed or crosswalk.
+    rng = random.Random(seed)
+    private = random.Random(f'{arm}/{seed}/crops')
+    folder.mkdir(parents=True, exist_ok=False)
+    jobs, reader, strokes, resets = [], [], [], []
+
+    def token():
+        return f'{private.getrandbits(96):024x}'
+
+    def add(phase, build, wear, mount, rate, h, key='-', pct=100):
+        run = token()
+        jobs.append(dict(id=run, phase=phase, build=build, wear=wear, mount=mount,
+                         rate=rate, history=h, probe=key, percent=pct))
+        resets.append(dict(id=run))
+        for j, symbol in enumerate(h.strip('-')+key.strip('-'), 1):
+            strokes.append(dict(id=run, step=j, key=symbol))
+        long = phase == 'full' and rate == 'slow' and mount == 2 and h in ('A', 'AA', 'ABA', 'BAA')
+        for delay in ([2, 60, 3600] if long else [2, 60]):
+            reader.append(dict(crop=token(), id=run, seconds=delay))
+
+    if arm == 'fixture':
+        block = histories(2)*3
+        rng.shuffle(block)
+        for h in block:
+            add('fixture', 1, 0, 1, 'slow', h)
+        for k in 'AB':
+            add('partial', 1, 0, 1, 'slow', '-', k, 1)
+    else:
+        for build in (1, 2, 3):
+            for wear in (0, 504):
+                for mount in (1, 2):
+                    block = list(product(['slow', 'fast'], histories(3)))
+                    rng.shuffle(block)
+                    for rate, h in block:
+                        add('full', build, wear, mount, rate, h)
+                block = list(product(histories(2), 'AB', [1, 50, 90]))
+                rng.shuffle(block)
+                for h, k, pct in block:
+                    add('partial', build, wear, 2, 'slow', h, k, pct)
+    private.shuffle(reader)
+    assert len(jobs) == len({r['id'] for r in jobs}) == (23 if arm == 'fixture' else 612)
+    assert len(reader) == len({r['crop'] for r in reader}) == (46 if arm == 'fixture' else 1248)
+    save(folder/'operator.csv', 'id phase build wear mount rate history probe percent', jobs)
+    save(folder/'link.csv', 'crop id seconds', reader)
+    save(folder/'reader.csv', 'crop bits', [dict(crop=r['crop']) for r in reader])
+    save(folder/'metrology.csv', 'crop x_mm optical_bits video notes',
+         [dict(crop=r['crop']) for r in reader])
+    save(folder/'strokes.csv',
+         'id step key start_mm peak_mm rate_mm_s held_mm released_mm peak_N pickups home_s assisted video notes',
+         strokes)
+    save(folder/'reset.csv', 'id work_mJ zero_mm zero_bits trace notes', resets)
+    save(folder/'conditioning.csv', 'build round history completed_strokes actual_cumulative video notes',
+         (dict(build=b, round=r, history=h) for b in range(1, 4) for r in range(1, 22)
+          for h in histories(3)[7:]) if arm != 'fixture' else [])
+    (folder/'arm.txt').write_text(arm+'\n')
+    print('Planned', len(jobs), 'runs and', len(reader), 'crops for', arm)
+
+
 def load(path):
-    with path.open() as f:return list(csv.DictReader(f))
-def classify(row,word_by_x,meaning,book,limit):
-    # Compare actual coordinate, independently adjudicated optics and blind read.
-    nearest=min(word_by_x,key=lambda x:abs(x-float(row['x_mm'])))
-    landed=nearest if abs(nearest-float(row['x_mm']))<=limit else None
-    target,truth=meaning[row['history']]
-    optical=row['optical_bits']; read=row['bits']
-    valid=lambda s:len(s)==len(next(iter(book))) and set(s)<=set('01')
-    errors=dist(optical,read) if valid(optical) and valid(read) else None
-    return dict(actual_mm=landed,wrong_position=landed!=target,
-        display_fault=landed is not None and optical!=word_by_x[landed],
-        read_errors=errors,multiple=errors is not None and errors>=2,
-        decoded=decode(book,read),correct=decode(book,read)==truth)
-def score(folder,arm):
-    rows=load(Path('builds')/arm/'decode.csv')
-    byx={float(r['x']):r['bits'] for r in rows}
-    meaning={r['history']:(float(r['x']),r['output']) for r in rows}
-    book={r['bits']:r['output'] for r in rows}
-    def index(name,key):
-        data=load(folder/(name+'.csv'))
-        result={r[key]:r for r in data}
-        assert len(result)==len(data)
-        return result
-    jobs=index('operator','id'); reads=index('reader','crop'); met=index('metrology','crop')
-    records=[]
-    for crop,r in index('link','crop').items():
-        row={**jobs[r['id']],**r,**reads[crop],**met[crop]}
-        if not row['x_mm'] or not row['optical_bits'] or not row['bits']:
-            records.append(dict(**row,status='missing'));continue
-        records.append(dict(**row,status='scored',**classify(row,byx,meaning,book,.15 if arm=='native' else .5)))
+    with path.open(newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def number(text):
+    if not text or text == '?':
+        return None
+    x = float(text)
+    if not isfinite(x):
+        raise ValueError('Non-finite measurement')
+    return x
+
+
+def indexed(rows, key):
+    result = {}
+    for r in rows:
+        k = r[key]
+        if not k or k in result:
+            raise ValueError(f'Empty or repeated {key}')
+        result[k] = r
+    return result
+
+
+def classify(row, word_by_x, meaning, book, limit):
+    """Separate wrong writes, wrong optics and blind read errors. Allow missing layers."""
+    x = number(row['x_mm'])
+    nearest = min(word_by_x, key=lambda v: abs(v-x)) if x is not None else None
+    landed = nearest if x is not None and abs(nearest-x) <= limit+1e-8 else None
+    target, truth = meaning[row['history']]
+    optical, read = row['optical_bits'], row['bits']
+    width = len(next(iter(book)))
+    for s in (optical, read):
+        if s not in ('', '?') and (len(s) != width or set(s)-set('01')):
+            raise ValueError(f"Use {width} binary digits, ? or a blank")
+    known = optical not in ('', '?')
+    measured = read not in ('', '?')
+    errors = dist(optical, read) if known and measured else None
+    flipped = [i for i, (a, b) in enumerate(zip(optical, read), 1) if a != b] if errors is not None else []
+    result = decode(book, read)
+    return dict(actual_mm=landed, wrong_position=(landed != target if x is not None else None),
+                display_fault=(optical != word_by_x[landed] if landed is not None and known else None),
+                read_errors=errors, flipped=flipped, multiple=errors is not None and errors >= 2,
+                ambiguous='?' in (optical, read), decoded=result, correct=result == truth,
+                rejected=measured and result is None,
+                wrong_label=result is not None and result != truth,
+                # A decoding error relative to the independently adjudicated displayed word.
+                miscorrected=known and optical in book and result is not None and result != book[optical])
+
+
+def assess_path(job, steps, reset, meaning, book, arm):
+    """Return per-stroke observations even if a prefix failure prevents edge scoring."""
+    limit = LIMIT.get(arm, .5)
+    span = STROKE.get(arm, 61.75)
+    desired_rate = 10 if job['rate'] == 'slow' else 50
+    zero = number(reset.get('zero_mm'))
+    zero_word = next(w for w, v in book.items() if v == meaning['-'][1])
+    work = number(reset.get('work_mJ'))
+    zero_ok = (zero is not None and abs(zero) <= min(limit, .10)+1e-8
+               and reset.get('zero_bits') == zero_word)
+    failures = []
+    if not zero_ok:
+        failures.append('reset_or_missing_zero')
+    if work is None or work < 0 or not reset.get('trace'):
+        failures.append('missing_reset_work')
+    h = ''
+    observations = []
+    keys = job['history'].strip('-')+job['probe'].strip('-')
+    if len(steps) != len(keys):
+        raise ValueError('Stroke plan changed; keep unused rows with blank measurements')
+    parent_valid = zero_ok
+    for j, (r, k) in enumerate(zip(steps, keys), 1):
+        if (r['key'], int(r['step'])) != (k, j):
+            raise ValueError('Changed stroke key or step')
+        probe = job['phase'] == 'partial' and j == len(keys)
+        p = h or '-'
+        parent = meaning[p][0]
+        if not probe:
+            h += k
+        expected = meaning[h or '-'][0]
+        fail = []
+        start, travel, rate, held, released, force, pickups, home = [
+            number(r.get(f)) for f in
+            ('start_mm', 'peak_mm', 'rate_mm_s', 'held_mm', 'released_mm', 'peak_N', 'pickups', 'home_s')]
+        feasible = parent_valid and start is not None and abs(start-parent) <= limit+1e-8
+        if not feasible:
+            fail.append('upstream')
+        if None in (start, travel, rate, held, released, force, pickups, home) or not r.get('video'):
+            fail.append('missing_stroke_evidence')
+        if travel is not None and abs(travel-span*(int(job['percent']) if probe else 100)/100) > .100001:
+            fail.append('travel')
+        if rate is not None and abs(rate-desired_rate) > desired_rate*.2:
+            fail.append('rate')
+        if force is not None and not 0 <= force <= 5:
+            fail.append('force')
+        if not probe and pickups is not None and pickups != 1:
+            fail.append('pickup_count')
+        if probe and pickups is not None and pickups != 0:
+            fail.append('probe_contact')
+        if r.get('assisted') != '0' or home is None or not 0 <= home <= 2:
+            fail.append('return_or_missing')
+        if held is not None and abs(held-expected) > limit+1e-8:
+            fail.append('probe_motion' if probe else 'wrong_held')
+        if released is not None and abs(released-expected) > limit+1e-8:
+            if probe:
+                fail.append('probe_motion')
+            elif held is not None and abs(held-expected) <= limit+1e-8:
+                fail.append('backdrive_or_coast')
+            else:
+                fail.append('wrong_release')
+        if held is not None and released is not None and abs(held-released) > limit+1e-8:
+            fail.append('release_slip')
+        if probe and start is not None and released is not None and abs(start-released) > .1+1e-8:
+            fail.append('probe_residual')
+        observations.append(dict(parent=p, key=k, probe=probe, parent_reached=feasible,
+                                 faults=sorted(set(fail)), conditional_pass=not fail if feasible else None))
+        failures.extend(fail)
+        parent_valid = feasible and released is not None and abs(released-expected) <= limit+1e-8
+    return dict(zero_ok=zero_ok, reset_work_mJ=work, path=observations,
+                path_faults=sorted(set(failures)), path_pass=not failures)
+
+
+def score(folder, arm):
+    if (folder/'arm.txt').read_text().strip() != arm:
+        raise ValueError('Use the assigned arm')
+    rows = load(Path('builds', arm, 'decode.csv'))
+    byx = {float(r['x']): r['bits'] for r in rows}
+    meaning = {r['history']: (float(r['x']), r['output']) for r in rows}
+    book = {r['bits']: r['output'] for r in rows}
+    jobs = indexed(load(folder/'operator.csv'), 'id')
+    links = indexed(load(folder/'link.csv'), 'crop')
+    reads = indexed(load(folder/'reader.csv'), 'crop')
+    met = indexed(load(folder/'metrology.csv'), 'crop')
+    resets = indexed(load(folder/'reset.csv'), 'id')
+    if set(reads) != set(met) or set(reads) != set(links) or set(resets) != set(jobs):
+        raise ValueError('Mismatched IDs; leave missing observations blank')
+    strokes = defaultdict(list)
+    for r in load(folder/'strokes.csv'):
+        if r['id'] not in jobs:
+            raise ValueError('Unexpected stroke ID')
+        strokes[r['id']].append(r)
+    planned = Counter((j['phase'], j['build'], j['wear'], j['mount'], j['rate'],
+                       j['history'], j['probe'], j['percent']) for j in jobs.values())
+    if arm == 'fixture':
+        expected = Counter({('fixture', '1', '0', '1', 'slow', h, '-', '100'): 3 for h in histories(2)})
+        expected.update(('partial', '1', '0', '1', 'slow', '-', k, '1') for k in 'AB')
+    else:
+        expected = Counter(('full', b, w, m, r, h, '-', '100') for b, w, m, r, h in
+                           product('123', ('0', '504'), '12', ('slow', 'fast'), histories(3)))
+        expected.update(('partial', b, w, '2', 'slow', h, k, pct) for b, w, h, k, pct in
+                        product('123', ('0', '504'), histories(2), 'AB', ('1', '50', '90')))
+    if planned != expected:
+        raise ValueError('Scheduled attempts changed')
+    delays = Counter((v['id'], v['seconds']) for v in links.values())
+    expected_delays = Counter((i, t) for i in jobs for t in ('2', '60'))
+    expected_delays.update((i, '3600') for i, j in jobs.items() if j['phase'] == 'full'
+                           and j['mount'] == '2' and j['rate'] == 'slow'
+                           and j['history'] in ('A', 'AA', 'ABA', 'BAA'))
+    if delays != expected_delays:
+        raise ValueError('Delay plan changed')
+    conditioning = defaultdict(list)
+    for r in load(folder/'conditioning.csv'):
+        conditioning[r['build']].append(r)
+    paths = {}
+    for i, job in jobs.items():
+        steps = sorted(strokes[i], key=lambda s: int(s['step']))
+        result = assess_path(job, steps, resets[i], meaning, book, arm)
+        if job['wear'] == '504':
+            block = conditioning[job['build']]
+            expected_block = list(product(map(str, range(1, 22)), histories(3)[7:]))
+            confirmed = ([(r['round'], r['history']) for r in block] == expected_block and
+                         all(r['completed_strokes'] == '3' and r['video'] and r['actual_cumulative']
+                             for r in block))
+            if not confirmed:
+                result['path_faults'].append('conditioning_unverified')
+                result['path_pass'] = False
+        paths[i] = result
+    records = []
+    for crop, r in links.items():
+        row = {**jobs[r['id']], **r, **reads[crop], **met[crop]}
+        status = 'scored' if all(row[k] for k in ('x_mm', 'optical_bits', 'bits')) else 'missing'
+        obs = classify(row, byx, meaning, book, LIMIT.get(arm, .5))
+        path = paths[r['id']]
+        qualified = bool(status == 'scored' and path['path_pass'] and row['video'] and
+                         obs['correct'] and not obs['wrong_position'] and obs['display_fault'] is False
+                         and obs['read_errors'] is not None and obs['read_errors'] <= 1)
+        records.append(dict(**row, status=status, **obs, **path, qualified=qualified))
     return records
 
-if __name__=='__main__':
-    if sys.argv[1]=='plan':schedule(Path(sys.argv[2]),int(sys.argv[3]))
-    elif sys.argv[1]=='score':print(json.dumps(score(Path(sys.argv[2]),sys.argv[3]),indent=1))
-    else:raise SystemExit('plan NEW_DIRECTORY SEED or score DIRECTORY ARM')
+
+def summary(records):
+    """Count run failures once. Repeated crops are descriptive, not replicates."""
+    runs = defaultdict(list)
+    for r in records:
+        runs[r['id']].append(r)
+    faults, pairs, repeated, edges = Counter(), Counter(), Counter(), defaultdict(Counter)
+    groups = defaultdict(Counter)
+    totals = defaultdict(Counter)
+    for rows in runs.values():
+        rows.sort(key=lambda r: int(r['seconds']))
+        job = rows[0]
+        phase = job['phase']
+        totals[phase]['scheduled_runs'] += 1
+        totals[phase]['missing_runs'] += any(r['status'] == 'missing' for r in rows)
+        totals[phase]['qualified_runs'] += all(r['qualified'] for r in rows)
+        faults.update(phase+'/'+reason for reason in job['path_faults'])
+        if job['path'] and phase != 'partial':
+            last = job['path'][-1]
+            result = last['conditional_pass']
+            edges[last['parent']+'+'+last['key']][{None: 'upstream_or_unknown', True: 'pass', False: 'fail_or_incomplete'}[result]] += 1
+        if job['wrong_position'] is False and any(r['wrong_position'] is True for r in rows[1:]):
+            totals[phase]['late_position_loss'] += 1
+        for bit, count in Counter(b for r in rows for b in r['flipped']).items():
+            if count > 1:
+                repeated[f'{phase}/bit{bit}'] += 1
+        for r in rows:
+            pairs.update(f'{phase}/{a}+{b}' for a, b in combinations(r['flipped'], 2))
+            key = '/'.join(r[k] for k in ('phase', 'build', 'wear', 'mount', 'rate', 'seconds'))
+            g = groups[key]
+            g['scheduled_crops'] += 1
+            g['missing'] += r['status'] == 'missing'
+            g['qualified'] += r['qualified']
+            g['one_read_error'] += r['read_errors'] == 1
+            for k in ('wrong_position', 'display_fault', 'multiple', 'ambiguous', 'rejected',
+                      'miscorrected', 'wrong_label'):
+                g[k] += r[k] is True
+    return dict(runs=totals, path_faults=faults, last_edges=edges, crops_by_condition=groups,
+                same_frame_pairs=pairs, same_bit_across_delays=repeated)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmds = parser.add_subparsers(dest='cmd', required=True)
+    plan = cmds.add_parser('plan')
+    plan.add_argument('folder', type=Path)
+    plan.add_argument('seed', type=int)
+    plan.add_argument('--arm', choices=ARMS, default='exact')
+    for cmd in ('score', 'summary'):
+        sub = cmds.add_parser(cmd)
+        sub.add_argument('folder', type=Path)
+        sub.add_argument('arm', choices=ARMS)
+    args = parser.parse_args()
+    if args.cmd == 'plan':
+        schedule(args.folder, args.seed, args.arm)
+    else:
+        records = score(args.folder, args.arm)
+        print(json.dumps(summary(records) if args.cmd == 'summary' else records, indent=1))

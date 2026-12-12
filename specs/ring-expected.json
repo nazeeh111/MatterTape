@@ -1,0 +1,17 @@
+{
+  "-": "white",
+  "A": "red",
+  "B": "blue",
+  "AA": "green",
+  "AB": "blue",
+  "BA": "white",
+  "BB": "red",
+  "AAA": "blue",
+  "AAB": "green",
+  "ABA": "blue",
+  "ABB": "white",
+  "BAA": "red",
+  "BAB": "blue",
+  "BBA": "green",
+  "BBB": "blue"
+}

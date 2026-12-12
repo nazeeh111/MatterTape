@@ -1,20 +1,22 @@
 {
   "build123d": "0.13.0",
   "sha256": {
-    "tape_model.py": "b490053c99c817d212b5ec358ab6d57342ebd15698db858b3bb91f9d60fd29bb",
+    "tape_model.py": "a716186db9652e0935f25c12f0051c8b3d843d8f8c867985ccae24b9117f56a2",
     "compiler.py": "320bca7ed9752112f23e3f921de4d4c52735012b2ba4ed379f7cf9ef6777964d",
-    "keyB.stl": "9833d584787dd925984d604fbd7d74c25abe39050c814cade0512ca9565c6393",
-    "keyA.stl": "5e2cd9b9181243f0a0d8b4c7819b9f7a76fee585e19dff8e994ea3bb56f470ff",
-    "zero.stl": "8242d92a45add7eee36ed5f5915c6b991a0c5e067a36d66de9c6d24e44e0528c",
-    "rack.stl": "d5bd529df87759bf5ce80dfd125a830ed67dc1954f1f399339653429d5204ca6",
-    "inB.stl": "a3d7adfa2ffd14edab0c9bb3623170a7f94eed69ee6db71952e42e36b1412c47",
     "inA.stl": "7b2c481e75a4b6df91a89017612a5689b36eda26730a41959b9382175e3dbd45",
-    "outB.stl": "bfa4e0e7f0828ce2c76f0fa3c9de73b38d3e6cd5527a656d4b8938c3c250be5f",
-    "outA.stl": "4cc7c82d77ef2cc2a02c5b48c3fac4dfa827774a62c96ec5910c2a6bdb3c2603",
+    "inB.stl": "a3d7adfa2ffd14edab0c9bb3623170a7f94eed69ee6db71952e42e36b1412c47",
+    "keeperA.stl": "77a6219217f8df98a54ac0e3fc07464445690f15edfa08668e31e04704dbff35",
+    "keeperB.stl": "bf8fa4f5d631de4d9c90a75fd2d1af23bfe09b539eb12d5c593fdca12410dcba",
+    "keyA.stl": "ca05b7fd9800179051890810a6754bb33c6f278fb4c3d8a100418fc557060121",
+    "keyB.stl": "9b69416d5a4ecc48e22c6369d469dafa1ef28e738ca429fb0a54b288012560d0",
     "mask.stl": "2b4fab305588d80b7470be6c2ea4326db7cb21da64068577a4e4cd1bcec65395",
-    "railB.stl": "7054bd78d011a6f557ca96f7195200f502f0bb6ff4d2921e2c66a42957874276",
-    "railA.stl": "5780e6c8330ecc551240a51179c6c48ab008e96be6059c49a5982dacb20fd916",
-    "assembly.step": "ef29664075891a3945935178130ef50f9760ecefc30d86413bb2460a483b89a8",
+    "outA.stl": "a75fd943916be886cc62b4632343d7f28112e48ae631d56866fdf3b03e6f79c2",
+    "outB.stl": "2f8821010ae8a9cfba37e448e014b2e72cbab617c524881b821441fa39dc45a5",
+    "rack.stl": "d5bd529df87759bf5ce80dfd125a830ed67dc1954f1f399339653429d5204ca6",
+    "railA.stl": "898271c6429e3c4a030a975cbab523f5f52f2173ba18b6614e73c0773081c143",
+    "railB.stl": "71061f9db7812d5e22213e5a1f22181038a5ae80d6e3fa174c58c87e59b28586",
+    "zero.stl": "8242d92a45add7eee36ed5f5915c6b991a0c5e067a36d66de9c6d24e44e0528c",
+    "assembly.step": "b3ae9ca4e90d99932839f35f4d814e33b525cbda5c4b7b798517d382584a3842",
     "tape.json": "5bdbb2d58f8850767354d8539431e06d6692108f51ef15090394872a7f34ad34"
   },
   "interfaces": [],
@@ -63,7 +65,7 @@
     },
     "railA": {
       "size": [
-        182.75,
+        196.75,
         27.6,
         8.0
       ],
@@ -72,13 +74,13 @@
         32.4,
         0.0
       ],
-      "mm3": 20740.44,
-      "triangles": 44
+      "mm3": 18877.28,
+      "triangles": 52
     },
     "keyA": {
       "size": [
-        113.0,
-        23.35,
+        127.0,
+        25.35,
         12.399999999999999
       ],
       "min": [
@@ -86,8 +88,22 @@
         30.65,
         2.8
       ],
-      "mm3": 5185.104,
-      "triangles": 60
+      "mm3": 5493.68,
+      "triangles": 80
+    },
+    "keeperA": {
+      "size": [
+        196.75,
+        17.200000000000003,
+        2.0
+      ],
+      "min": [
+        55.25,
+        40.4,
+        5.6
+      ],
+      "mm3": 5253.2,
+      "triangles": 32
     },
     "inA": {
       "size": [
@@ -105,21 +121,21 @@
     },
     "outA": {
       "size": [
-        134.0,
+        120.0,
         5.0,
         2.8
       ],
       "min": [
-        238.0,
+        252.0,
         32.4,
         0.0
       ],
-      "mm3": 1876.0,
+      "mm3": 1680.0,
       "triangles": 12
     },
     "railB": {
       "size": [
-        182.75,
+        196.75,
         27.60000000000001,
         8.0
       ],
@@ -128,22 +144,36 @@
         -60.00000000000001,
         0.0
       ],
-      "mm3": 20740.44,
-      "triangles": 44
+      "mm3": 18877.28,
+      "triangles": 52
     },
     "keyB": {
       "size": [
-        113.0,
-        23.35,
+        127.0,
+        25.35,
         12.399999999999999
       ],
       "min": [
         59.25,
-        -54.0,
+        -56.0,
         2.8
       ],
-      "mm3": 5185.104,
-      "triangles": 60
+      "mm3": 5493.68,
+      "triangles": 80
+    },
+    "keeperB": {
+      "size": [
+        196.75,
+        17.200000000000003,
+        2.0
+      ],
+      "min": [
+        55.25,
+        -57.6,
+        5.6
+      ],
+      "mm3": 5253.2,
+      "triangles": 32
     },
     "inB": {
       "size": [
@@ -161,20 +191,20 @@
     },
     "outB": {
       "size": [
-        134.0,
+        120.0,
         5.0,
         2.8
       ],
       "min": [
-        238.0,
+        252.0,
         -37.4,
         0.0
       ],
-      "mm3": 1876.0,
+      "mm3": 1680.0,
       "triangles": 12
     }
   },
-  "volume_cm3": 93.101688,
+  "volume_cm3": 100.10692,
   "bbox_mm": [
     376.0,
     120.0,

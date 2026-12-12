@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
 export MPLCONFIGDIR="$PWD/.mpl-cache"
+if python3 -c "from importlib.util import find_spec; exit(find_spec('build123d') is None)" 2>/dev/null; then
+    exec python3 "$@"
+fi
 if command -v stackplus-run >/dev/null; then exec stackplus-run cad python "$@"; fi
 exec python3 "$@"

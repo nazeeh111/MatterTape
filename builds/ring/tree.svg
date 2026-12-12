@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 670" width="1280" height="670"><rect width="100%" height="100%" fill="#faf9f3"/>
+<g font-family="Arial, sans-serif" fill="#142e3e">
+<text x="38" y="48" font-size="28" font-weight="700">MatterTape   /   ring</text>
+<text x="1240" y="46" font-size="17" text-anchor="end">Left branch A    ·    Right branch B    ·    Filled = 1</text>
+<path d="M640.0 162 L320.0 236" stroke="#19796f" stroke-width="2.5"/>
+<path d="M640.0 162 L960.0 236" stroke="#c35223" stroke-width="2.5"/>
+<path d="M320.0 312 L160.0 386" stroke="#19796f" stroke-width="2.5"/>
+<path d="M320.0 312 L480.0 386" stroke="#c35223" stroke-width="2.5"/>
+<path d="M960.0 312 L800.0 386" stroke="#19796f" stroke-width="2.5"/>
+<path d="M960.0 312 L1120.0 386" stroke="#c35223" stroke-width="2.5"/>
+<path d="M160.0 462 L80.0 536" stroke="#19796f" stroke-width="2.5"/>
+<path d="M160.0 462 L240.0 536" stroke="#c35223" stroke-width="2.5"/>
+<path d="M480.0 462 L400.0 536" stroke="#19796f" stroke-width="2.5"/>
+<path d="M480.0 462 L560.0 536" stroke="#c35223" stroke-width="2.5"/>
+<path d="M800.0 462 L720.0 536" stroke="#19796f" stroke-width="2.5"/>
+<path d="M800.0 462 L880.0 536" stroke="#c35223" stroke-width="2.5"/>
+<path d="M1120.0 462 L1040.0 536" stroke="#19796f" stroke-width="2.5"/>
+<path d="M1120.0 462 L1200.0 536" stroke="#c35223" stroke-width="2.5"/>
+<g transform="translate(640.0 125)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">empty / white</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">0 mm</text></g>
+<g transform="translate(320.0 275)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">A / red</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">30 mm</text></g>
+<g transform="translate(960.0 275)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">B / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">60 mm</text></g>
+<g transform="translate(160.0 425)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">AA / green</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">75 mm</text></g>
+<g transform="translate(480.0 425)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">AB / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">90 mm</text></g>
+<g transform="translate(800.0 425)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BA / white</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">105 mm</text></g>
+<g transform="translate(1120.0 425)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BB / red</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">120 mm</text></g>
+<g transform="translate(80.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">AAA / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">127.5 mm</text></g>
+<g transform="translate(240.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">AAB / green</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">135 mm</text></g>
+<g transform="translate(400.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">ABA / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">142.5 mm</text></g>
+<g transform="translate(560.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">ABB / white</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">150 mm</text></g>
+<g transform="translate(720.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BAA / red</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">157.5 mm</text></g>
+<g transform="translate(880.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BAB / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">165 mm</text></g>
+<g transform="translate(1040.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BBA / green</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<text text-anchor="middle" y="32" font-size="15">172.5 mm</text></g>
+<g transform="translate(1200.0 575)"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">BBB / blue</text>
+<rect x="-53.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-37.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="-21.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="-5.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<rect x="10.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="26.5" y="-5" width="11" height="14" stroke="#142e3e" fill="white"/>
+<rect x="42.5" y="-5" width="11" height="14" stroke="#142e3e" fill="#142e3e"/>
+<text text-anchor="middle" y="32" font-size="15">180 mm</text></g>
+</g></svg>

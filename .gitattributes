@@ -5,3 +5,6 @@
 *.step binary
 builds/** linguist-generated=true
 protocol/example/** linguist-generated=true
+*.pdf binary
+*.tar.gz binary
+protocol/fixture/** linguist-generated=true

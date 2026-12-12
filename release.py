@@ -24,9 +24,11 @@ def build(target):
                 raise ValueError(f"Unexpected tree entry {path}")
             if path.startswith("protocol/") and not (
                 path in {"protocol/README.md", "protocol/replay.txt", "protocol/pilot-model.csv"}
-                or path.startswith("protocol/example/")
+                or path.startswith(("protocol/example/", "protocol/fixture/"))
             ):
                 raise ValueError(f"Exclude private trial data before packaging {path}")
+            if path.startswith(("tmp", ".agents/", ".stackplus-review/", "work/", ".venv/")):
+                raise ValueError(f"Private working path {path}")
             data = git("cat-file", "blob", oid)
             info = ZipInfo("MatterTape/" + path)
             info.external_attr = int(mode, 8) << 16
@@ -38,4 +40,4 @@ def build(target):
 
 
 if __name__ == "__main__":
-    build(Path("../MatterTape.zip"))
+    build(Path("output/MatterTape.zip"))

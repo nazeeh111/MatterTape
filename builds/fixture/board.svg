@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292mm" height="155mm" viewBox="0 0 292 155">
+<g fill="none" stroke="#133545" stroke-width=".15" font-family="sans-serif">
+<rect x="6" y="6" width="280" height="130" />
+<text x="6" y="144" fill="#133545" text-anchor="start" stroke="none" font-size="3">Base • upper face • A above • arrows point in the pressing direction</text>
+<text x="6" y="150" fill="#133545" text-anchor="start" stroke="none" font-size="3">Solid = fixed footprint     Dashes = rack at reset and removable mask</text>
+<rect x="136" y="39" width="72" height="64" stroke="#a04424" stroke-dasharray="1,1"/>
+<rect x="197" y="11" width="10" height="120" stroke="#a04424" stroke-dasharray="1,1"/>
+<rect x="132" y="39" width="4" height="64" />
+<rect x="101.25" y="11" width="166.75" height="27.6" />
+<text x="184.625" y="25.8" fill="#133545" text-anchor="middle" stroke="none" font-size="4">A   →</text>
+<rect x="101.25" y="103.4" width="166.75" height="27.6" />
+<text x="184.625" y="118.2" fill="#133545" text-anchor="middle" stroke="none" font-size="4">B   →</text>
+<path d="M14 22h4m-2 -2v4"/>
+<text x="20" y="23" fill="#133545" text-anchor="start" stroke="none" font-size="3">post</text>
+<path d="M14 120h4m-2 -2v4"/>
+<text x="20" y="121" fill="#133545" text-anchor="start" stroke="none" font-size="3">post</text>
+<path d="M235 149h50m-50 -1v2m50 -2v2" stroke-width=".35"/>
+<text x="260" y="147" fill="#133545" text-anchor="middle" stroke="none" font-size="2.7">50 mm</text>
+</g></svg>

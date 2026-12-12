@@ -1,7 +1,10 @@
 #!/bin/sh
 set -eu
-d="builds/$1"
-./run-cad compiler.py "specs/$2.json" "$d" --cad ${3:-}
-if [ -f .agents/skills/lab-hardware-cad/scripts/snapshot.py ]; then
- ./run-cad .agents/skills/lab-hardware-cad/scripts/snapshot.py "$d/assembly.step" --out "$d/views.png" --dpi 72
+if [ "$#" -lt 2 ]; then
+    echo "usage: ./generate NAME SPEC [--repeat]" >&2
+    exit 2
 fi
+name=$1
+spec=$2
+shift 2
+./run-cad compiler.py "specs/$spec.json" "builds/$name" --cad "$@"

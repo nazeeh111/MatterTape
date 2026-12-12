@@ -1,0 +1,23 @@
+#!/bin/sh
+# Run in the repository root. Replaces generated reference products only.
+set -eu
+./run-cad make_cad.py
+python3 cover.py
+python3 diagram.py
+python3 readout.py
+python3 comparisons.py
+python3 templates.py
+python3 cards.py
+python3 pilot.py
+python3 check.py --write
+python3 sweep.py
+python3 optimize.py
+python3 bounds.py
+python3 mechanics.py
+python3 simulate.py
+python3 poses.py
+python3 demo.py > protocol/replay.txt
+python3 comparisons/opposed/verify.py
+python3 tests.py
+./run-cad step_audit.py
+python3 check.py

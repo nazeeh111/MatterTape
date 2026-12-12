@@ -3,7 +3,7 @@ from pathlib import Path
 import csv
 from check import rack_geometry,decode
 
-for arm in ['fixture','exact','holdout']:
+for arm in ['fixture','exact','holdout','ring']:
     folder=Path('builds')/arm
     teeth,pits=rack_geometry(folder)
     E,S=(66,31.75) if arm=='fixture' else (186,61.75)

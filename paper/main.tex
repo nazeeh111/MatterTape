@@ -1,0 +1,635 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal single-error readouts for short mechanical histories}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\hh}[1]{\texttt{#1}}
+\newcommand{\nil}{\varnothing}
+\newcommand{\dist}{d_{\mathrm H}}
+\newcommand{\bits}[1]{\texttt{#1}}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\N}{\,\mathrm{N}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\result}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newcommand{\qed}{\hfill$\square$}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Optimal single-error readouts for short\\[4pt] mechanical histories\par}
+\end{center}
+\begin{abstract}
+A passive recorder receives zero to three presses on two inputs. One final
+binary display must identify the entire string even if a reader reverses
+one bit. We prove that seven indicators suffice and are necessary, and that
+at this width the minimum sum of Hamming changes over the fourteen append
+edges is 43. Irreversible indicators require twelve positions, or fifteen
+with separate banks for successive presses. A compiler assigns variable
+stroke take-up to a translating rack, checking realizability by contact
+order. Its protected display attains 43 changes between settled states.
+Sampling all passing row centers instead costs 239 changes for this layout,
+against a sharp conditional bound of 237. Independent checks of the exported
+geometry reproduce every nominal transition and all 120 correctable readings.
+Two additional bounded rules change the marking geometry without changes to
+the compiler. Force, retention and reliability remain unmeasured.
+\end{abstract}
+
+\section{What must survive unloading?}
+The distinction between \hh{ABA} and \hh{BAA} is deliberately demanding.
+Both contain two presses of A, one of B, and finish on A. A count of each
+symbol augmented with the last key therefore fails. A last-key indicator
+also confuses \hh{A} with \hh{AA}. More generally, if the two state updates
+commute, then \hh{AB} and \hh{BA} leave the same state. No decoder can
+recover their order.
+
+We require a separate stable reading for every prefix, including no input.
+Let $H_D=\bigcup_{j=0}^D\{\mathrm A,\mathrm B\}^j$. A legal event at
+$h\in H_D$, $|h|<D$, is one horizontal stroke from home to a hard stop
+followed by complete unaided return, with the other pad parked. Its
+successor is $hk$. A user supplies the work through that pad, including the
+energy needed for return. Reset is a separate manual operation. Simultaneous
+keys, incomplete strokes and a fourth press are outside the transition
+contract. We study incomplete strokes as faults. Only the ordered apertures
+are available for decoding, with no length, time or travel information.
+
+Mechanical counters and sequence-selective structures can distinguish
+particular loading histories~\cite{kwakernaak}. Coupled bistable elements
+admit many pathways~\cite{pathways}, including switches triggered by another
+element during a single loading step~\cite{liu}. The graph design problem
+can be expressed through compatible orderings of switching
+thresholds~\cite{teunisse}. We use an ordering of possible contacts for a
+different physical family. Nonlinear waves can also address individual
+bistable units through tailored boundary signals~\cite{watkins}. Here a
+choice of pad and completion of a stroke define the symbol. The prototypes
+use a friction-held continuous coordinate. Their indicators are views of
+stored marks, with no claim of seven coupled bistable devices.
+
+\clearpage
+\section{Sharp bounds for a settled display}
+
+For $D=3$ there are $1+2+4+8=15$ possible messages. Assign each $h$ a
+word $c_h\in\{0,1\}^n$. We minimize width first and then
+\begin{equation}
+ C=\sum_{|h|<3}\ \sum_{k\in\{\mathrm A,\mathrm B\}}
+     \dist(c_h,c_{hk}).
+ \label{eq:cost}
+\end{equation}
+Each edge is charged once. Counting the same edge again when it appears in
+a longer test would change this objective.
+
+\result{Proposition 1} The minimum width for correction of one arbitrary
+substitution is seven.
+
+\textit{Proof.} The closed radius-one Hamming balls must be disjoint.
+Equivalently distinct words have distance at least three. Packing requires
+$15(n+1)\le 2^n$. Six bits give $105>64$, and any shorter solution could
+be padded to six. For sufficiency, use all seven distinct nonzero binary
+columns of height three as a parity-check matrix~\cite{hamming}. Rank three
+gives sixteen kernel words. No one or two columns sum to zero. Any fifteen
+kernel words suffice. A lookup accepting a unique word at distance at most
+one handles $15\cdot8=120$ inputs and rejects eight.\qed
+
+\result{Proposition 2} At width seven, $\min C=43$, including nonlinear codes.
+
+\textit{Proof.} Distance three on every edge would give 42. Each edge would
+then reverse weight parity, forcing all $2+8=10$ words at depths one and
+three into one parity class. In such a class of size $m$, distances are even
+and at least four. Counting differences by columns, as in the Plotkin
+bound~\cite{plotkin}, gives
+\begin{equation}
+ 4\binom m2 \le \sum_{i<j}\dist(c_i,c_j)
+  =\sum_{b=1}^7 a_b(m-a_b)\le 7m^2/4 ,
+ \label{eq:parity}
+\end{equation}
+where $a_b$ words in the class have bit $b$ set. Thus $m\le8$.
+The assignment below has thirteen edges of cost three and one of cost
+four, proving the bound.\qed
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+History & $x$ & Free & Drive & Cost & Seven indicators & Set-only witness\\
+\midrule
+$\nil$ &0&--&--&--&\bits{0000000}&\bits{000000000000}\\
+A &30&31.75&30&4&\bits{0011110}&\bits{000000000111}\\
+B &60&1.75&60&3&\bits{0000111}&\bits{000000111000}\\
+AA &75&16.75&45&3&\bits{0011001}&\bits{000000111111}\\
+AB &90&1.75&60&3&\bits{0101010}&\bits{000011001111}\\
+BA &105&16.75&45&3&\bits{0101101}&\bits{000011111001}\\
+BB &120&1.75&60&3&\bits{0110011}&\bits{000101111010}\\
+AAA &127.5&9.25&52.5&3&\bits{1001011}&\bits{000111111111}\\
+AAB &135&1.75&60&3&\bits{1010101}&\bits{011001111111}\\
+ABA &142.5&9.25&52.5&3&\bits{1100110}&\bits{011111001111}\\
+ABB &150&1.75&60&3&\bits{1111000}&\bits{101011011111}\\
+BAA &157.5&9.25&52.5&3&\bits{0110100}&\bits{011111111001}\\
+BAB &165&1.75&60&3&\bits{1001100}&\bits{110011111011}\\
+BBA &172.5&9.25&52.5&3&\bits{1010010}&\bits{101101111011}\\
+BBB &180&1.75&60&3&\bits{1100001}&\bits{110101111110}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small Table 1. Rack displacement $x$ and incoming free and loaded
+travel in mm. Cost refers to the seven-bit word. The rightmost column is a
+separate code construction.\normalsize
+
+\clearpage
+\section{Three costs of imposing structure}
+
+\result{Set-only indicators} Suppose an event can set any number of zero
+bits to one, with no clearing before reset. This is a monotone
+write model related to write-once memory~\cite{rivest}. We must decode
+every prefix without knowing the write number. Each event sets at least
+three bits, so every depth-three word has at least nine ones. A solution
+of width at most eleven could be padded to eleven. The zero sets of the
+eight leaves would each have size at most two. Intersecting such sets have
+symmetric difference at most two. Thus they must be pairwise disjoint,
+and at most one can have size less than two. Even seven disjoint pairs
+need fourteen available positions. This contradiction rules out eleven.
+
+The final column of Table~1 attains twelve. Each child contains all the
+parent's ones plus three. At the same depth two distinct supports differ
+in at least four places, checked directly in the table. Across depths their
+weights differ by at least three. Thus the cost is 42 with five extra
+indicators. This bound allows the writer to choose which bits to set based
+on the entire current state. Routing and resetting the bits have separate
+costs.
+
+\result{Disjoint banks} Restrict event $i$ to its own initially blank bank.
+From any fixed parent the two sibling patterns on that bank have weights
+at least three, and differ in at least three bits. In four places two such
+patterns can differ in at most two. Five places suffice using
+\bits{11100} and \bits{10011}. Three banks therefore need exactly fifteen
+indicators, eight more than the unrestricted display, with 42 changes.
+The argument needs no assumptions on how the active bank is selected.
+
+\result{Moving through intervening rows} Number the rows of Table~1
+from 0 to 14. Let $m_k$ count edges crossing the boundary between rows
+$k-1$ and $k$. Children of $i$ have indices $2i+1$ and $2i+2$, so
+\[
+ (m_1,\ldots,m_{14})=(2,3,4,5,6,7,8,7,6,5,4,3,2,1).
+\]
+These weights sum to 63. A strip in this order, sampled at each successive
+row center, has cost $C_r=\sum_k m_k\dist(c_{k-1},c_k)\ge189$.
+
+\result{Proposition 3} For this fixed order at width seven and $C=43$,
+$\min C_r=237$.
+
+\textit{Proof.} Exactly one edge has even cost four. Its descendant subtree
+has reversed parity relative to the alternating levels of sizes 5 and 10.
+An exception entering depth three or two changes the sizes to 6 and 9,
+violating~\eqref{eq:parity}. An exception entering depth one changes
+them to 8 and 7. Up to a global complement of the parity labels, the only
+options are therefore the A and B root edges. Neighbors with equal parity
+cost at least four and opposite parity at least three. Summing these lower
+bounds with the displayed weights gives 239 for A and 237 for B. Table~1
+attains the former. In row order a witness for B is the following list of
+integers, each written as seven binary digits with leading zeros,
+\[
+ (0,7,30,45,51,25,42,52,76,82,97,75,85,102,120).
+\]
+Direct comparison gives minimum distance three, $C=43$ and $C_r=237$.\qed
+
+The optimum row-center penalty is consequently 194. The proposed strip
+pays 196. A point detector resolving a white gap between every pair sees
+the sum of the two neighboring weights at each crossing, giving 453 for
+Table~1. These are model-dependent viewing conventions. The open station
+does not deliver only 43 in-motion changes.
+
+\clearpage
+\section{Which transitions can a rack implement?}
+
+A flat strip translates in the positive $x$ direction. Each input has one
+independent side track of teeth. Both hooks start at world coordinate $E-S$
+and stop at $E$. An approaching square face carries the strip forward once
+caught. The active hook and tooth then have zero relative displacement.
+The idle hook and the returning hook must pass over the inclined backs of
+other teeth. A brake must hold the new position during return. A fixed mask
+exposes the marks at $E$ after unloading.
+
+\result{Minimal order fixture}
+One event cannot distinguish permutations of two different letters. At
+depth two the whole test needs seven positions. A hand layout sets
+$E=66$, $S=31.75$ in mm and uses local face locations
+$\{51,28.5,13.5\}$ on A and $\{36,21,6\}$ on B.
+A first A loses 16.75 to free motion, a subsequent A loses 9.25, and
+B loses 1.75 on either step. Thus AB ends at 45 while BA ends at 52.5.
+The pilot replays three shuffled copies of the seven commands. It recovers
+all 21 model positions under ideal retention and reset. The repeats test the replay
+procedure. They give no evidence of physical reliability.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(390,91)
+\put(12,41){\framebox(60,16){$\nil\quad 0$}}
+\put(72,49){\line(2,1){40}}\put(72,49){\line(2,-1){40}}
+\put(112,69){\vector(1,0){24}}\put(112,29){\vector(1,0){24}}
+\put(101,73){\small A}\put(101,16){\small B}
+\put(136,61){\framebox(56,16){A\quad15}}
+\put(136,21){\framebox(56,16){B\quad30}}
+\put(192,69){\line(3,1){30}}\put(192,69){\line(3,-1){30}}
+\put(192,29){\line(3,1){30}}\put(192,29){\line(3,-1){30}}
+\multiput(222,19)(0,20){4}{\vector(1,0){65}}
+\put(239,82){\small A}\put(239,62){\small B}
+\put(239,42){\small A}\put(239,22){\small B}
+\put(287,71){\framebox(85,16){AA\quad37.5}}
+\put(287,51){\framebox(85,16){AB\quad45}}
+\put(287,31){\framebox(85,16){BA\quad52.5}}
+\put(287,11){\framebox(85,16){BB\quad60}}
+\end{picture}
+
+\small Figure 1. Two-event fixture. The number in a node is displacement
+in mm. Each arrow includes unloading. Manual reset returns any node to zero.
+\end{center}
+
+\result{First-contact criterion}
+Fix an embedding of states in displacements and a common stroke $S$.
+Assume rigid stops, positive advance on each legal transition, perfect
+one-way overrun, and no coast or slip. Let $T_k$ contain the displacements
+of all required destinations on input $k$. A requested edge $x\to y$ is
+possible in this family if and only if
+\begin{equation}
+ y=\max\{z\in T_k:x<z\le x+S\},
+ \label{eq:contact}
+\end{equation}
+with a nonempty set. The condition must hold for every edge simultaneously.
+
+\textit{Proof.} A destination $z$ requires a face at local coordinate $E-z$.
+At $x$ its initial gap from the hook is $g_z=x+S-z$. A face starting in
+contact is allowed in this ideal statement. The first face with
+$0\le g_z<S$ has the largest eligible $z$. A required larger destination
+therefore shadows $y$, and adding faces cannot help. Conversely install
+exactly the required faces. The first one carries the strip by $S-g_y=y-x$
+to the prescribed stop. This proves sufficiency within the model. Distinct
+destinations require distinct faces on that track, so fourteen faces are
+necessary for the exact tree. A graph needing a backward edge at a fixed
+embedding fails this test. Other mechanism families may realize it.\qed
+
+\clearpage
+\section{Compiling a bounded rule}
+
+The input is a horizon $D\in\{1,2,3\}$ and either the prefix itself as
+output or a finite Moore machine with an initial state, two total
+successors per state and a nonempty output label. Traverse each prefix
+from the initial state. Assign equal labels equal words. For an injective
+depth-three rule the compiler searches a sixteen-word Hamming kernel,
+fixing the root to zero by translation. It tries each candidate
+four-change edge and assigns unused neighbors by depth-first search, with
+adjacent-row distance as a tie breaker. The proof of optimality precedes
+this search. For repeated labels the compiler uses distinct kernel words
+in order of first encounter and makes no claim about minimizing their cost.
+
+\subsection{Embedding and clearance}
+With pitch $p=7.5\mm$, take $L=p2^D$, $S=L+1.75\mm$ and
+$E=DL+6\mm$. Index letters from one and define
+\begin{equation}
+ x(h)=|h|L-p\sum_{\substack{1\le i\le |h|\\h_i=\mathrm A}} 2^{D-i}.
+ \label{eq:layout}
+\end{equation}
+At depth $d<D$, B advances by $L$ and A by $L-p2^{D-d-1}$.
+Rows at depth $d>0$ have pitch $p2^{D-d}$, starting at
+$(d-1)L+p2^{D-d}$ and ending at $dL$. This proves strict breadth-first
+order, including across layers. The tooth for $hk$ is on side $k$ at
+$E-x(hk)$. Cut pits corresponding to ones at the same local station, and
+also mark the initial row at $E$.
+
+For a parent $x$, put $b=p2^{D-d-1}$. Its children are at $x+L-b$ and
+$x+L$. The next A from the same layer, when present, is at $x+L+b$.
+The next B is at $x+L+2b$. At a layer boundary the next destination is
+at least $p$ beyond $x+L$. Thus no larger same-side target is within
+the stroke. The minimum free travel is 1.75 mm. The closest forbidden
+face behind the tip starts at least $7.5-1.75=5.75$ mm away.
+
+With independent gap uncertainty $\epsilon$ and tail allowance $t$, require
+\[
+ \epsilon<g_y<S-\epsilon,\quad
+ g_z-g_y>2\epsilon\ \text{for later faces},\quad
+ g_z<-t-\epsilon\ \text{for faces behind}.
+\]
+For $t=4.8$ and $\epsilon=0.70$ mm, the last margin is at least
+$5.75-5.50=0.25$ mm. A 1.20 mm hook crossing a 0.80 mm land and a
+3.60 mm ramp of height 3.00 mm needs a tail length of
+$1.20+0.80+3.60\delta/3.00\le4.52$ mm for lateral engagement
+$\delta\le2.10$ mm. These are aggregate gauges. Ordinary print tolerances
+alone do not imply them.
+
+\subsection{What the implementation stores}
+The rack keeps one row for every prefix, even when several prefixes produce
+the same visible answer. This avoids merging states whose future outputs
+differ or whose transitions violate~\eqref{eq:contact}. Extending the
+construction would cost $\Theta(D2^D)$ travel at fixed pitch,
+$\Theta(2^D)$ faces and $\Theta(n2^D)$ binary sites at width $n$.
+The current search pool has sixteen words. An exhaustive assignment search
+can be factorial in that pool. The physical size, code search and input
+work are separate resources.
+
+\clearpage
+\section{Mechanical design and error budget}
+
+The proposed process is flat PETG extrusion with a 0.4 mm nozzle and
+0.2 mm layers. The 192 by 64 mm rack rides between guides. A 2.4 mm
+base carries teeth rising to 5.6 mm. Seven apertures, $2.4$ by $2$ mm
+on 4.4 mm spacing, view darkened $5$ by $3.4$ mm recesses, 0.4 mm deep.
+The margin for full aperture coverage is 1.3 mm longitudinally and 0.7 mm
+laterally. An opaque folded cover hides off-station rows. A fixed normal
+view is necessary to exclude oblique cues. With travel to the right, read
+from the marked B end toward A. Reversing the order changes twelve clean
+inputs into other accepted histories.
+
+\subsection{Why guide the hook?}
+A single long leaf is easy to deflect on return. It can also open under
+the eccentric reaction of the driving tooth. To screen this problem,
+take $m$ identical planar beams of span $l$, cross-sectional area $A_s$
+and in-plane second moment $I$. Write $Y$ for the assumed modulus,
+$B=mYI$ and $J=YA_s\sum_i r_i^2$, where $r_i$ is a leaf center's
+offset from the group centroid. With a rigid crossbar, its rotation
+induces axial end motions $r_i\theta$. Summing linear clamped-beam
+stiffnesses and the axial couple gives the end matrix
+\[
+ \begin{pmatrix}12B/l^3&-6B/l^2\\-6B/l^2&(4B+J)/l\end{pmatrix}.
+\]
+Under an eccentric axial force $F$ with offset $e$ and zero transverse force,
+the predicted opening is $Fe l^2/[2(B+J)]$. A single 42 mm leaf,
+$1.2$ mm wide and $2.4$ mm thick, at $Y=2000\N/\mathrm{mm}^2$ and
+$e=4.45\mm$ already gives 1.99 mm at $0.35\N$. This exceeds nominal
+engagement. Linear extrapolation after loss of contact has no physical
+meaning.
+
+The revised key uses two 56 mm leaves at 3 mm separation. Eliminating
+free end rotation under a transverse force gives stiffness
+$k=(12B-36B^2/(4B+J))/l^3$. With ramp slope $a=3/3.6$ and Coulomb
+coefficient $\mu$, resolving the normal and friction forces gives a
+reverse-load estimate
+\begin{equation}
+ R=k\delta\,\frac{a+\mu}{1-\mu a},\qquad \mu a<1.
+ \label{eq:overrun}
+\end{equation}
+At $\delta=1.35\mm$, $\mu=0.20$ and the same modulus, $R=0.137\N$.
+Using $F=0.90\N+R$, the estimated opening is 0.277 mm. Adding 1.20 N
+for the return loop and 0.10 N for guide loss gives a 2.34 N push estimate,
+conditional on those loads.
+
+\subsection{Clearance is insufficient evidence}
+Of 27 combinations of $Y\in\{1400,2000,2400\}$ MPa,
+$\mu\in\{0.10,0.20,0.35\}$ and $\delta\in\{0.60,1.35,2.10\}$ mm,
+18 meet the guided-key criteria. Require push at most $5\N$, $R<0.20\N$,
+positive margins against $0.35\N$ holding force and $0.45\N$ return
+minus $0.10\N$ guide loss, loaded overlap above $0.30\mm$ and axial
+lag $Fl/(mYA_s)+Fe^2l/(B+J)\le0.15\mm$. The fraction is not a
+reliability estimate. At 2000 MPa, $\mu=0.35$ and $\delta=1.35$ mm, increasing
+the section from $1.20\times2.40$ to $1.30\times2.50$ mm raises $R$ from
+0.185 to 0.240 N, crossing the 0.20 N design gate. Actual friction, layer
+strength, guide losses, creep, contact rotation and impact need measurement.
+
+\clearpage
+\section{Digital validation and counterexamples}
+
+\subsection{An independent route from geometry to labels}
+The compiler exports a labeled STEP assembly and one bed-oriented STL
+per part. An independent program imports neither the compiler nor its
+geometry generator. It tests opposite directed-edge incidence in each
+triangle mesh, computes signed volume, and sections both keys, rails,
+keepers and the rack. It reconstructs tip stops from channel and
+key lengths, samples tooth slopes at three penetrations, and checks
+recesses through the inverted mask against the decoder table. It checks
+pad slots and the viewing slit in the cut drawing. A separate CAD reader
+compares STEP and placed STL vertices, volumes and bounding boxes,
+tests home interference and probes material at each site. Finite
+geometry checks cannot establish launch, retention or return under load.
+
+Each append edge is tested separately from its parent. Seven faces on the
+pressed track give $2^7=128$ extreme sign assignments for the gap errors,
+or 1,792 cases across the tree. All select the specified tooth.
+Reconstructing words from the pockets yields 49 pairs at distance three,
+49 at four and seven at seven. The independent reader verifies all fourteen
+edges, recomputes~\eqref{eq:cost} as 43, and recovers all 120 clean or
+single-flip readings. The zero row participates in both checks.
+
+A second calculation continues from the released offsets of previous
+edges. It allows $0.10$ mm each for home, hard stop and face error,
+$0$ to $0.15$ mm loaded lag and $0.10$ mm release movement in either
+direction. The selected face references each landing to a new stop.
+Thus held error is at most $0.10+0.10+0.15=0.35$ mm and released
+error at most $0.45$ mm. The next gap budget is $0.65$ mm.
+Propagating distinct corner offsets gives 3,200 checks. Other tooth order
+is covered by the preceding interval test. These bounds apply only if the assembled
+mechanism meets the stated gauges.
+
+\subsection{Adversarial poses}
+The first guided key had no hold-down near its rear. A rotation of
+0.047 rad about its front lower edge puts the hook bottom at
+$2.8+62\sin(0.047)=5.71$ mm, above the teeth. Pitching up by the first
+1.25 mm of a B stroke and lowering after 8 mm could leave a clean empty
+record. Two slotted keepers now cover the shoulders. A point in the old
+tilted key at $(125.615,-43,6.712)$ mm lies inside a new keeper, excluding
+that particular path. A separate in-plane yaw of 0.009 rad can lose
+0.211 mm at the face. The actual loaded datum must be checked. Neither
+example establishes the response to natural hand loading.
+
+\subsection{Error channels}
+A prescribed overrun sampled every 0.025 mm counts 27 idle and 27 return
+ramp crossings. The edge B to BB alone has four each way. A brake failure
+can undo the write. In an ideal partial-stroke model, half of a B stroke
+from zero gives $30.875-1.75=29.125$ mm, exposing the code for A at
+the aperture centers. This is an incorrect write. Separately, of 315
+two-bit substitutions on correct writes, 294 decode to the wrong history
+and 21 reject. Of the 90 adjacent pairs, 84 miscorrect. These exhaustive
+input counts define no statistical noise distribution.
+
+\clearpage
+\section{Transfer and matched comparisons}
+\subsection{Two rules beyond full history}
+An independently specified three-state machine returns the binary value
+of the prefix modulo three, with A representing zero. AB and BA have
+different residues. A second independent agent received only the input
+contract and wrote a five-state machine and an answer key. From state $s$ it updates by
+\[
+ s'=(2s+1+[k=\mathrm B])\bmod 5,
+ \quad (o_0,o_1,o_2,o_3,o_4)=(\text{white},\text{red},\text{blue},
+                                  \text{green},\text{blue}).
+\]
+The empty state is zero. The breadth-first index modulo five is an
+independent oracle. B and AB both read blue, but BA reads white and ABA
+blue. Such a transition cannot be implemented by storing only the visible
+color. The compiler's unrolled rows retain the missing distinction.
+
+The same compiler generated all fifteen outputs for each rule, with the
+original geometry and again after a shared mechanical revision.
+Recess counts are 24 and 39 against 49 for exact history. Their codebooks
+have 24 and 32 distinct correctable readings. Both could use five bits.
+After translating one word to zero, two other words of length four and
+weight at least three could differ in at most two positions. At five bits
+the four words \bits{00000}, \bits{11100}, \bits{10011}, \bits{01111}
+work. Thus sharing the seven-window platform costs two bits for each
+transfer rule. This tests changed marking geometry on the same drive.
+
+\subsection{Common benchmark}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Full-history design & Bits & $C$ & $C_r$ & Stroke (mm) & Range (mm)\\
+\midrule
+Compiled strip & 7 & 43 & 239 & 61.75 & 180\\
+Hand-laid strip & 7 & 49 & 233 & 61.75 & 180\\
+Direct triplication & 12 & 45 & 393 & 61.75 & 180\\
+Parallel cam proposal & 7 & 43 & 237 & 74 & 70\\
+Opposed cam proposal & 7 & 43 & 237 & 70 & 84\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small Table 2. Settled and row-center costs and nominal dimensions.
+The range is maximum register displacement, excluding the frame.
+No arm has physical observations.\normalsize
+
+The manual control sets fourteen separate teeth with a jig and uses
+ascending kernel words. Sharing the drive isolates mark assignment and
+assembly choices. Direct triplication needs four message bits for fifteen
+states. A total of 42 would require every four-bit edge to toggle once,
+placing ten messages in one of the two eight-word parity classes.
+Costs are multiples of three, so the generated total 45 is optimal in
+this restricted encoding.
+
+Two independent engineering-agent proposals received the same brief
+without the strip design. One uses a lifting guide, the other a bistable
+rocker tripped at each end. Both specify fourteen divergent paths on a
+detented plate. We checked their codes and, for the opposed proposal,
+the serialized paths and mask. A shorter register introduces withdrawal
+and detent risks. Neither proposal has a validated complete assembly.
+The table compares logical costs. Physical reliability and design
+productivity remain open.
+
+\clearpage
+\section{What the recorder costs}
+The seven indicators measure the output channel only. The register is a
+continuous friction-held displacement with fifteen designated offsets.
+Recoverability requires at least $\log_2 15\simeq3.91$ bits of state
+information. The register is mechanically hidden but carries no additional
+independent message when the exact code is known. Invalid offsets are
+possible. Two returning slides, two deflecting hooks and their elastic
+loads supply transient degrees of freedom. There is no independent
+press-number wheel.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.68\linewidth}@{}}
+\toprule
+Resource & Three-event strip, including the two keepers\\
+\midrule
+Printed pieces & 13, including one rack, two guided keys, two keepers,
+two rails, four extensions, a zero stop and a mask.\\
+Stock pieces & 8, comprising a base, cover, two posts, two return loops
+and two brake patches. Total 21 excluding ink, adhesive and shims.\\
+Dimensions & $376\times120\times15.2$ mm printed envelope.
+$440\times130\times18.2$ mm including stock. Largest part span 196.75 mm.
+Solid CAD volume $100.107\,\mathrm{cm}^3$.\\
+Program & 14 drive faces, 105 binary sites, 49 recesses, 7 windows.
+Two return paths and two brake contacts.\\
+Motion & Across the fourteen individual edges, 864.5 mm of forward pad
+travel and 750 mm of strip travel, with 54 passive overruns.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small Table 3. Implementation complexity as a resource vector.
+Solid model volume excludes the effect of slicer settings.\normalsize
+
+If the peak input force stays below $5\N$ throughout $61.75\mm$, forward
+work is at most $0.309$ J per cycle. Energy stored by the working stroke
+returns the key. Preload must return to its initial value. For service,
+remove the shroud and mask, spread both tips clear and return the strip
+to zero. Restore the mask and check the initial word. At an assumed
+constant $0.65\N$ the longest return translation would cost 117 mJ.
+The brake can unload during service, so even this component is illustrative.
+Total reset work includes access, flexure and reseating. Measure positive
+input work on each service action and sum it without credit for elastic
+return. The actual value is unknown.
+
+\section{Falsifiable physical tests}
+Allow each design one fixture and three fresh builds with the same
+0.4 mm nozzle, 200 mm cube limit per piece, $300\,\mathrm{cm}^3$ printed
+solid limit per build, 5 N operating target and 75 mm maximum stroke. Keep
+stock, calibration opportunities, assembly time and scored attempts on the
+same basis. Freeze after the fixture and keep all failed builds. No scored
+run may be assisted or replaced by a tuned retry.
+
+The short strip gate shuffles three copies of each two-event prefix.
+Require one driving pickup per press, unaided return within two seconds,
+correct held and released positions, order retained for 60 seconds and a
+valid zero after every reset. Test both 1\% taps separately. Inspect the
+two cam fixtures for reliable follower routing under the same budget.
+
+\clearpage
+\subsection{Blinding and failure attribution}
+For each full arm, cross three independent builds, two wear stages, two
+mountings, 10 and 50 mm/s, and all fifteen histories. The 360 runs include
+24 attempts per history. At each wear stage add 42 partial tests per
+build, crossing seven nonterminal parents, two keys and three stroke
+fractions (1, 50 and 90 percent). Reset after every run. Separate wear
+stages by 504 extra conditioning strokes per build. Capture every run at
+2 and 60 seconds and selected slow runs after an hour. This gives 1,248
+planned crops per arm, including the 252 partial challenges.
+
+A private view measures register motion. Randomized crops expose only
+the apertures to the reader. Preserve the uncut video and force traces.
+Compare held and released positions before scoring delayed drift. Score
+the final edge conditionally on reaching its parent. Compare the visible
+pattern with the one expected at the actual position and blind readings
+with separately adjudicated optical truth. Flag multiple flips, simultaneous
+pairs, recurrence across delays, and common displacements. These flags
+alone cannot establish statistical dependence. Report missing evidence
+and failed resets. Repeated crops are not independent builds.
+
+\section{Conclusions}
+The sharp width and settled-cost results are independent of mechanics.
+Equation~\eqref{eq:contact} gives a constructive test in a specific passive
+family, with a visible cost for the intermediate rows of an exposed strip.
+The remaining experimental question is whether the measured force and
+clearance intervals overlap across fresh prints, remounting and wear.
+An unsuccessful fixture would reject this implementation under its test
+conditions. It would leave the coding bounds and the feasibility of other
+mechanisms unchanged.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{kwakernaak}
+L. J. Kwakernaak and M. van Hecke,
+Counting and sequential information processing in mechanical metamaterials,
+\emph{Phys. Rev. Lett.} \textbf{130}, 268204 (2023).
+\doi{10.1103/PhysRevLett.130.268204}.
+\bibitem{pathways}
+M. van Hecke, Profusion of transition pathways for interacting hysterons,
+\emph{Phys. Rev. E} \textbf{104}, 054608 (2021).
+\doi{10.1103/PhysRevE.104.054608}.
+\bibitem{liu}
+J. Liu et al., Controlled pathways and sequential information processing
+in serially coupled mechanical hysterons, \emph{Proc. Natl. Acad. Sci. USA}
+\textbf{121}, e2308414121 (2024). \doi{10.1073/pnas.2308414121}.
+\bibitem{teunisse}
+M. H. Teunisse and M. van Hecke, Transition graphs of interacting hysterons:
+structure, design, organization and statistics, \emph{R. Soc. Open Sci.}
+\textbf{12}, 250753 (2025). \doi{10.1098/rsos.250753}. arXiv:2404.11344.
+\bibitem{watkins}
+A. A. Watkins, G. Bordiga, M. Mu, V. Tournat and K. Bertoldi,
+Arbitrary mechanical memory encoding via nonlinear waves in bistable
+metamaterials, \emph{Phys. Rev. Lett.} \textbf{137}, 097201 (2026).
+\doi{10.1103/pkk5-dykb}. arXiv:2508.20321.
+\bibitem{hamming}
+R. W. Hamming, Error detecting and error correcting codes,
+\emph{Bell Syst. Tech. J.} \textbf{29}, 147--160 (1950).
+\doi{10.1002/j.1538-7305.1950.tb00463.x}.
+\bibitem{plotkin}
+M. Plotkin, Binary codes with specified minimum distance,
+\emph{IRE Trans. Inf. Theory} \textbf{6}, 445--450 (1960).
+\doi{10.1109/TIT.1960.1057584}.
+\bibitem{rivest}
+R. L. Rivest and A. Shamir, How to reuse a \lq\lq write-once\rq\rq\
+memory, \emph{Inf. Control} \textbf{55}, 1--19 (1982).
+\doi{10.1016/S0019-9958(82)90344-8}.
+\end{thebibliography}
+\end{document}

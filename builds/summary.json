@@ -2,7 +2,9 @@
   "fixture": {
     "positions": 7,
     "outputs": 7,
+    "indicators": 7,
     "radius_one": 56,
+    "rejected": 72,
     "edges": 6,
     "changes": 18,
     "row_crossing_changes": 54,
@@ -11,7 +13,7 @@
     "travel_mm": 150.0,
     "pits": 22,
     "parts": 9,
-    "cm3": 63.363,
+    "cm3": 70.358,
     "bbox_mm": [
       166.75,
       120.0,
@@ -21,7 +23,9 @@
   "exact": {
     "positions": 15,
     "outputs": 15,
+    "indicators": 7,
     "radius_one": 120,
+    "rejected": 8,
     "edges": 14,
     "changes": 43,
     "row_crossing_changes": 239,
@@ -29,18 +33,30 @@
     "corners": 1792,
     "travel_mm": 750.0,
     "pits": 49,
-    "parts": 11,
-    "cm3": 93.102,
+    "parts": 13,
+    "cm3": 100.107,
     "bbox_mm": [
       376.0,
       120.0,
       15.2
+    ],
+    "unused_inputs": [
+      "0111111",
+      "1011111",
+      "1101111",
+      "1110111",
+      "1111011",
+      "1111101",
+      "1111110",
+      "1111111"
     ]
   },
   "holdout": {
     "positions": 15,
     "outputs": 3,
+    "indicators": 7,
     "radius_one": 24,
+    "rejected": 104,
     "edges": 14,
     "changes": 30,
     "row_crossing_changes": 174,
@@ -48,8 +64,29 @@
     "corners": 1792,
     "travel_mm": 750.0,
     "pits": 24,
-    "parts": 11,
-    "cm3": 93.272,
+    "parts": 13,
+    "cm3": 100.277,
+    "bbox_mm": [
+      376.0,
+      120.0,
+      15.2
+    ]
+  },
+  "ring": {
+    "positions": 15,
+    "outputs": 4,
+    "indicators": 7,
+    "radius_one": 32,
+    "rejected": 96,
+    "edges": 14,
+    "changes": 39,
+    "row_crossing_changes": 203,
+    "blank_gap_changes": 331,
+    "corners": 1792,
+    "travel_mm": 750.0,
+    "pits": 39,
+    "parts": 13,
+    "cm3": 100.175,
     "bbox_mm": [
       376.0,
       120.0,
@@ -59,7 +96,9 @@
   "repeat": {
     "positions": 15,
     "outputs": 15,
+    "indicators": 12,
     "radius_one": 195,
+    "rejected": 3901,
     "edges": 14,
     "changes": 45,
     "row_crossing_changes": 393,
@@ -67,8 +106,8 @@
     "corners": 1792,
     "travel_mm": 750.0,
     "pits": 87,
-    "parts": 11,
-    "cm3": 92.666,
+    "parts": 13,
+    "cm3": 99.671,
     "bbox_mm": [
       376.0,
       120.0,

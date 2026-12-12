@@ -1,0 +1,46 @@
+{
+  "evidence": "synthetic scenarios only; no hardware measurements",
+  "tracking": {
+    "continued_corners": 3200,
+    "max_held_mm": 0.35,
+    "max_released_mm": 0.45,
+    "max_gap_mm": 0.65
+  },
+  "partial": {
+    "1": {
+      "moved": 0,
+      "changed_decoding": 0
+    },
+    "50": {
+      "moved": 13,
+      "changed_decoding": 13
+    },
+    "90": {
+      "moved": 14,
+      "changed_decoding": 12
+    }
+  },
+  "sibling_aliases": 14,
+  "read_stress": {
+    "exact": {
+      "two_flips": {
+        "miscorrection": 294,
+        "reject": 21
+      },
+      "adjacent_pairs_subset": {
+        "miscorrection": 84,
+        "reject": 6
+      }
+    },
+    "repeat": {
+      "two_flips": {
+        "miscorrection": 168,
+        "reject": 822
+      },
+      "adjacent_pairs_subset": {
+        "miscorrection": 112,
+        "reject": 53
+      }
+    }
+  }
+}

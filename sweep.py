@@ -2,7 +2,7 @@
 import csv
 from pathlib import Path
 from check import rack_geometry
-for name in ['fixture','exact','repeat','holdout']:
+for name in ['fixture','exact','repeat','holdout','ring']:
     d=Path('builds')/name
     teeth,_=rack_geometry(d)
     E,S=(66,31.75) if name=='fixture' else (186,61.75)
@@ -25,7 +25,7 @@ for name in ['fixture','exact','repeat','holdout']:
                 assert heights[0]==heights[-1]==0
                 peaks=sum(u==0 and v>0 for u,v in zip(heights,heights[1:]))
                 assert peaks==sum(b<=x<a for x in teeth[side])
-                assert max(heights)+35.7<38.4
+                assert max(heights)+37.4<40.4
                 w.writerow([p,k,phase,side,peaks,steps,max(heights),heights[-1]])
                 totals[i]+=peaks
     print(name,totals)

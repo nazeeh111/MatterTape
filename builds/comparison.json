@@ -1,0 +1,57 @@
+{
+  "exact": {
+    "bits": 7,
+    "corrected_cases": 120,
+    "endpoint": 43,
+    "passing_centers": 239,
+    "register_stroke_sum_mm": 750.0,
+    "max_reset_mm": 180.0,
+    "programmed_sites": 105,
+    "dark_sites": 49,
+    "physical_runs": 0
+  },
+  "hand": {
+    "bits": 7,
+    "corrected_cases": 120,
+    "endpoint": 49,
+    "passing_centers": 233,
+    "register_stroke_sum_mm": 750.0,
+    "max_reset_mm": 180.0,
+    "programmed_sites": 105,
+    "dark_sites": 49,
+    "physical_runs": 0
+  },
+  "repeat": {
+    "bits": 12,
+    "corrected_cases": 195,
+    "endpoint": 45,
+    "passing_centers": 393,
+    "register_stroke_sum_mm": 750.0,
+    "max_reset_mm": 180.0,
+    "programmed_sites": 180,
+    "dark_sites": 87,
+    "physical_runs": 0
+  },
+  "native": {
+    "bits": 7,
+    "corrected_cases": 120,
+    "endpoint": 43,
+    "passing_centers": 237,
+    "register_stroke_sum_mm": 315.0,
+    "max_reset_mm": 70.0,
+    "programmed_sites": 105,
+    "dark_sites": 49,
+    "physical_runs": 0
+  },
+  "native2": {
+    "bits": 7,
+    "corrected_cases": 120,
+    "endpoint": 43,
+    "passing_centers": 237,
+    "register_stroke_sum_mm": 378.0,
+    "max_reset_mm": 84.0,
+    "programmed_sites": 105,
+    "dark_sites": 49,
+    "physical_runs": 0
+  }
+}

@@ -5,17 +5,40 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check geometry, error correction, and the readout bounds
+      - name: Audit the published files before generating anything
         run: |
           python3 check.py
           python3 sweep.py
           python3 optimize.py
+          python3 bounds.py
+          python3 mechanics.py
+          python3 simulate.py
+          python3 poses.py
+          python3 comparisons.py
+          python3 templates.py
+          python3 cards.py
+          python3 comparisons/opposed/verify.py
           python3 tests.py
           test "$(python3 check.py exact 0100110)" = ABA
           python3 demo.py | diff -u protocol/replay.txt -
           git diff --exit-code -- builds
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -r requirements.txt
+      - name: Compile the fixture, three rules and repetition, then check STEP and STL
+        run: |
+          ./rebuild
+          git diff --exit-code -- 'builds/*/*.csv' 'builds/*/tape.json' protocol/replay.txt

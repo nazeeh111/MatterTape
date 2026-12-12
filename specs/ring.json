@@ -1,0 +1,12 @@
+{
+  "depth": 3,
+  "rule": "moore",
+  "start": "s",
+  "states": {
+    "s": {"A": "a", "B": "b", "out": "white"},
+    "a": {"A": "c", "B": "d", "out": "red"},
+    "b": {"A": "s", "B": "a", "out": "blue"},
+    "c": {"A": "b", "B": "c", "out": "green"},
+    "d": {"A": "d", "B": "s", "out": "blue"}
+  }
+}

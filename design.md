@@ -1,3 +1,6 @@
+Current build instructions are in [FABRICATION.md](FABRICATION.md) and [guided.md](guided.md). The following is the historical design before the flexure and keeper revisions.
+
+
 # First article • two levels
 Custom tabletop sliding fixture (maze/rig family for internal clearances only). Every dimension below is a design target in mm, unchecked against hardware. No external standard fit. Desktop FDM, flat PETG, 0.4 nozzle, 0.2 layer. Calibrate on the fixture first. Budget ±0.30 on ordinary dimensions, measure functional stacks separately. Reject warped rails. A drawing tolerance is an acceptance test.
 

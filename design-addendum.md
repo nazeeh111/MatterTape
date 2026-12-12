@@ -1,3 +1,6 @@
+Current build instructions are in [FABRICATION.md](FABRICATION.md) and [guided.md](guided.md). The following is the historical design before the flexure and keeper revisions.
+
+
 ## Scaling from the pilot
 The pilot's smallest forward gap is 1.75 on B, with a rear clearance of 5.75 from A's next face at the B boundary. Preserve both when adding a level by doubling the nominal step (30→60) and the earlier A losses (15,7.5→30,15), appending a 7.5 loss. Keep the read station 6 beyond maximum translation. Use the same key and a longer channel. The fixture has no evidence yet about force, relaxation or retention.
 

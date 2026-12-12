@@ -1,7 +1,7 @@
 """Generate a tree and readout card from the emitted rows."""
 import csv
 from pathlib import Path
-for arm in ['fixture','exact','holdout']:
+for arm in ['fixture','exact','holdout','ring']:
     d=Path('builds')/arm
     rows=list(csv.DictReader((d/'decode.csv').open()))
     height=220+150*(len(rows).bit_length()-1)
@@ -19,7 +19,7 @@ for arm in ['fixture','exact','holdout']:
     for i,r in enumerate(rows):
         x,y=center(i)
         title=r['history'] if i else 'empty'
-        if arm=='holdout': title+=' / '+r['output']
+        if arm in ('holdout','ring'): title+=' / '+r['output']
         out.append(f'<g transform="translate({x} {y})"><rect x="-70" y="-40" width="140" height="85" rx="8" fill="white" stroke="#a6b3b7"/><text text-anchor="middle" y="-18" font-size="16" font-weight="bold">{title}</text>')
         for j,c in enumerate(r['bits']):
             fill='#142e3e' if c=='1' else 'white'
