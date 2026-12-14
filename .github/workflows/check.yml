@@ -24,6 +24,9 @@ jobs:
           python3 cards.py
           python3 comparisons/opposed/verify.py
           python3 tests.py
+          python3 test_readout.py
+          python3 check.py exact '01?0110' --json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["output"] is None and r["reread"] == [3]'
+          python3 trials.py summary protocol/example exact | python3 -c 'import json,sys; r=json.load(sys.stdin)["runs"]["full"]; assert r["missing_runs"] == 360 and r["qualified_runs"] == 0'
           test "$(python3 check.py exact 0100110)" = ABA
           python3 demo.py | diff -u protocol/replay.txt -
           git diff --exit-code -- builds

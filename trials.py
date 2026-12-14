@@ -7,16 +7,28 @@ import argparse
 import csv
 import json
 import random
-from check import BUILDS, CONTROLS, histories, dist, decode
+import re
+from check import BUILDS, CONTROLS, histories, dist, decode, published_rows
 
 STROKE = {'fixture': 31.75, 'native': 74., 'native2': 70.}
 LIMIT = {'native': .15, 'native2': .20}
 ARMS = BUILDS + CONTROLS
 
 
-def save(path, fields, rows):
+FIELDS = {
+    'operator': 'id phase build wear mount rate history probe percent',
+    'link': 'crop id seconds',
+    'reader': 'crop bits',
+    'metrology': 'crop x_mm optical_bits video notes',
+    'strokes': 'id step key start_mm peak_mm rate_mm_s held_mm released_mm peak_N pickups home_s assisted video notes',
+    'reset': 'id work_mJ zero_mm zero_bits trace notes',
+    'conditioning': 'build round history completed_strokes actual_cumulative video notes',
+}
+
+
+def save(path, rows):
     with path.open('x', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=fields.split())
+        w = csv.DictWriter(f, fieldnames=FIELDS[path.stem].split())
         w.writeheader()
         w.writerows(rows)
 
@@ -65,16 +77,13 @@ def schedule(folder, seed, arm='exact'):
     private.shuffle(reader)
     assert len(jobs) == len({r['id'] for r in jobs}) == (23 if arm == 'fixture' else 612)
     assert len(reader) == len({r['crop'] for r in reader}) == (46 if arm == 'fixture' else 1248)
-    save(folder/'operator.csv', 'id phase build wear mount rate history probe percent', jobs)
-    save(folder/'link.csv', 'crop id seconds', reader)
-    save(folder/'reader.csv', 'crop bits', [dict(crop=r['crop']) for r in reader])
-    save(folder/'metrology.csv', 'crop x_mm optical_bits video notes',
-         [dict(crop=r['crop']) for r in reader])
-    save(folder/'strokes.csv',
-         'id step key start_mm peak_mm rate_mm_s held_mm released_mm peak_N pickups home_s assisted video notes',
-         strokes)
-    save(folder/'reset.csv', 'id work_mJ zero_mm zero_bits trace notes', resets)
-    save(folder/'conditioning.csv', 'build round history completed_strokes actual_cumulative video notes',
+    save(folder/'operator.csv', jobs)
+    save(folder/'link.csv', reader)
+    save(folder/'reader.csv', [dict(crop=r['crop']) for r in reader])
+    save(folder/'metrology.csv', [dict(crop=r['crop']) for r in reader])
+    save(folder/'strokes.csv', strokes)
+    save(folder/'reset.csv', resets)
+    save(folder/'conditioning.csv',
          (dict(build=b, round=r, history=h) for b in range(1, 4) for r in range(1, 22)
           for h in histories(3)[7:]) if arm != 'fixture' else [])
     (folder/'arm.txt').write_text(arm+'\n')
@@ -82,13 +91,24 @@ def schedule(folder, seed, arm='exact'):
 
 
 def load(path):
-    with path.open(newline='') as f:
-        return list(csv.DictReader(f))
+    with path.open(newline='', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f, strict=True)
+        expected = FIELDS.get(path.stem)
+        if expected and sorted(reader.fieldnames or []) != sorted(expected.split()):
+            raise ValueError(f'{path.name} columns differ from the plan. Restore the original header.')
+        rows = []
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(f'{path.name} line {reader.line_num} has the wrong number of fields.')
+            rows.append(row)
+        return rows
 
 
 def number(text):
     if not text or text == '?':
         return None
+    if not re.fullmatch(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?', text.strip()):
+        raise ValueError('Expected a decimal measurement, ? or a blank.')
     x = float(text)
     if not isfinite(x):
         raise ValueError('Non-finite measurement')
@@ -124,11 +144,28 @@ def classify(row, word_by_x, meaning, book, limit):
     return dict(actual_mm=landed, wrong_position=(landed != target if x is not None else None),
                 display_fault=(optical != word_by_x[landed] if landed is not None and known else None),
                 read_errors=errors, flipped=flipped, multiple=errors is not None and errors >= 2,
-                ambiguous='?' in (optical, read), decoded=result, correct=result == truth,
+                ambiguous='?' in (optical, read, row['x_mm']), decoded=result, correct=result == truth,
                 rejected=measured and result is None,
                 wrong_label=result is not None and result != truth,
                 # A decoding error relative to the independently adjudicated displayed word.
                 miscorrected=known and optical in book and result is not None and result != book[optical])
+
+
+def present(locator):
+    return (locator or '').strip() not in ('', '?')
+
+
+def verified_conditioning(rows, previous):
+    expected = [(str(r), h) for r in range(1, 22) for h in histories(3)[7:]]
+    if [(r['round'], r['history']) for r in rows] != expected:
+        return False
+    for row in rows:
+        count = row['actual_cumulative'].strip()
+        if (row['completed_strokes'] != '3' or not present(row['video'])
+                or not re.fullmatch('[0-9]+', count) or int(count) < previous+3):
+            return False
+        previous = int(count)
+    return True
 
 
 def assess_path(job, steps, reset, meaning, book, arm):
@@ -144,7 +181,7 @@ def assess_path(job, steps, reset, meaning, book, arm):
     failures = []
     if not zero_ok:
         failures.append('reset_or_missing_zero')
-    if work is None or work < 0 or not reset.get('trace'):
+    if work is None or work < 0 or not present(reset.get('trace')):
         failures.append('missing_reset_work')
     h = ''
     observations = []
@@ -168,7 +205,7 @@ def assess_path(job, steps, reset, meaning, book, arm):
         feasible = parent_valid and start is not None and abs(start-parent) <= limit+1e-8
         if not feasible:
             fail.append('upstream')
-        if None in (start, travel, rate, held, released, force, pickups, home) or not r.get('video'):
+        if None in (start, travel, rate, held, released, force, pickups, home) or not present(r.get('video')):
             fail.append('missing_stroke_evidence')
         if travel is not None and abs(travel-span*(int(job['percent']) if probe else 100)/100) > .100001:
             fail.append('travel')
@@ -206,7 +243,7 @@ def assess_path(job, steps, reset, meaning, book, arm):
 def score(folder, arm):
     if (folder/'arm.txt').read_text().strip() != arm:
         raise ValueError('Use the assigned arm')
-    rows = load(Path('builds', arm, 'decode.csv'))
+    rows = published_rows(arm)
     byx = {float(r['x']): r['bits'] for r in rows}
     meaning = {r['history']: (float(r['x']), r['output']) for r in rows}
     book = {r['bits']: r['output'] for r in rows}
@@ -221,6 +258,8 @@ def score(folder, arm):
     for r in load(folder/'strokes.csv'):
         if r['id'] not in jobs:
             raise ValueError('Unexpected stroke ID')
+        if r['step'] not in ('1', '2', '3'):
+            raise ValueError('Unexpected stroke step. Restore the numbered steps from the plan.')
         strokes[r['id']].append(r)
     planned = Counter((j['phase'], j['build'], j['wear'], j['mount'], j['rate'],
                        j['history'], j['probe'], j['percent']) for j in jobs.values())
@@ -243,28 +282,30 @@ def score(folder, arm):
         raise ValueError('Delay plan changed')
     conditioning = defaultdict(list)
     for r in load(folder/'conditioning.csv'):
+        if arm == 'fixture' or r['build'] not in ('1', '2', '3'):
+            raise ValueError('Unexpected conditioning build')
         conditioning[r['build']].append(r)
-    paths = {}
+    paths, prior = {}, Counter()
     for i, job in jobs.items():
         steps = sorted(strokes[i], key=lambda s: int(s['step']))
         result = assess_path(job, steps, resets[i], meaning, book, arm)
-        if job['wear'] == '504':
-            block = conditioning[job['build']]
-            expected_block = list(product(map(str, range(1, 22)), histories(3)[7:]))
-            confirmed = ([(r['round'], r['history']) for r in block] == expected_block and
-                         all(r['completed_strokes'] == '3' and r['video'] and r['actual_cumulative']
-                             for r in block))
-            if not confirmed:
-                result['path_faults'].append('conditioning_unverified')
-                result['path_pass'] = False
         paths[i] = result
+        # Only confirmed full paths give a defensible pre-conditioning lower bound.
+        if job['wear'] == '0' and job['phase'] == 'full' and result['path_pass']:
+            prior[job['build']] += len(steps)
+    verified = {b for b, rows in conditioning.items() if verified_conditioning(rows, prior[b])}
+    for i, job in jobs.items():
+        if job['wear'] == '504' and job['build'] not in verified:
+            paths[i]['path_faults'].append('conditioning_unverified')
+            paths[i]['path_pass'] = False
     records = []
     for crop, r in links.items():
         row = {**jobs[r['id']], **r, **reads[crop], **met[crop]}
-        status = 'scored' if all(row[k] for k in ('x_mm', 'optical_bits', 'bits')) else 'missing'
+        values = [row[k] for k in ('x_mm', 'optical_bits', 'bits')]
+        status = 'missing' if not all(values) else 'ambiguous' if '?' in values else 'scored'
         obs = classify(row, byx, meaning, book, LIMIT.get(arm, .5))
         path = paths[r['id']]
-        qualified = bool(status == 'scored' and path['path_pass'] and row['video'] and
+        qualified = bool(status == 'scored' and path['path_pass'] and present(row['video']) and
                          obs['correct'] and not obs['wrong_position'] and obs['display_fault'] is False
                          and obs['read_errors'] is not None and obs['read_errors'] <= 1)
         records.append(dict(**row, status=status, **obs, **path, qualified=qualified))
@@ -285,6 +326,7 @@ def summary(records):
         phase = job['phase']
         totals[phase]['scheduled_runs'] += 1
         totals[phase]['missing_runs'] += any(r['status'] == 'missing' for r in rows)
+        totals[phase]['ambiguous_runs'] += any(r['ambiguous'] for r in rows)
         totals[phase]['qualified_runs'] += all(r['qualified'] for r in rows)
         faults.update(phase+'/'+reason for reason in job['path_faults'])
         if job['path'] and phase != 'partial':
@@ -326,5 +368,10 @@ if __name__ == '__main__':
     if args.cmd == 'plan':
         schedule(args.folder, args.seed, args.arm)
     else:
-        records = score(args.folder, args.arm)
+        try:
+            records = score(args.folder, args.arm)
+        except (OSError, csv.Error, UnicodeError):
+            parser.error('Cannot read the trial sheets. Check the plan, encoding and CSV quoting.')
+        except ValueError as error:
+            parser.error(str(error))
         print(json.dumps(summary(records) if args.cmd == 'summary' else records, indent=1))

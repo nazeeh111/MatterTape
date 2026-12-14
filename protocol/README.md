@@ -54,6 +54,18 @@ python3 trials.py summary protocol/study-exact exact > protocol/study-exact/repo
 * **Wear** between stages adds 504 full strokes per build. Do 21 rounds of all eight triples, resetting each triple. Record completion, actual cumulative strokes including setup and tests, failures, temperature and humidity. Wear denotes extra conditioning strokes. Record chronology, jams and any changes in timing or friction.
 * **Delays** use synchronized crops at 2 and 60 s after release. Include 1 h for A, AA, ABA and BAA at each slow second mount. Empty runs start from reset release. Do not touch between reads. There are 360 full histories (24 per history), 252 partial challenges and 1,248 crops per arm. A crop is not an independent print.
 
+## Reading a synthetic summary
+
+```sh
+python3 trials.py summary protocol/example exact
+```
+
+The public sheets contain the plan and blank observations. Expect 360 scheduled full runs, 360 missing and zero qualified. Keep the generated headers and every planned row. Put `?` alone in an ambiguous field. A mixture of bits and question marks belongs only in the separate study decoder. Do not use it to fill the sheets.
+
+A crop is `missing` if a required observation is blank. Otherwise it is `ambiguous` if any required observation is `?`. Both statuses prevent qualification. The run counts `missing_runs` and `ambiguous_runs` report whether either condition occurred at any delay and can overlap. A blank, whitespace or `?` cannot stand in for an evidence locator.
+
+For each build the scorer checks the conditioning sequence once. The first cumulative total must include at least the confirmed full preconditioning paths and the first completed triple. Each subsequent completed triple adds at least three. A gap can reflect other documented work. A repeated count, missing triple or absent locator flags `conditioning_unverified` for that build’s conditioned runs. Chronology and the actual totals still require independent checking.
+
 ## Attribution and decision
 
 The scorer checks the schedule, joins, limits and observations, while the coordinator must verify actual footage, calibration, dwell, timestamps, mounting and trace contents. Missing files, questionable evidence or uncertainty across a threshold require manual qualification. Do not infer a physical pass from the presence of a file locator.

@@ -145,8 +145,10 @@ def example_measurements(root):
     bycrop = {r['crop']: jobs[r['id']] for r in data['link']}
     for r in data['reset']:
         r.update(zero_mm='0', zero_bits=word['-'], work_mJ='3', trace='synthetic')
+    counts = Counter(jobs[r['id']]['build'] for r in data['strokes'] if jobs[r['id']]['wear'] == '0')
     for r in data['conditioning']:
-        r.update(completed_strokes='3', video='synthetic', actual_cumulative='1')
+        counts[r['build']] += 3
+        r.update(completed_strokes='3', video='synthetic', actual_cumulative=str(counts[r['build']]))
     for r in data['strokes']:
         j = jobs[r['id']]
         h, step = j['history'].strip('-'), int(r['step'])
@@ -173,6 +175,25 @@ with patch.object(trials, 'load', lambda p: data[p.stem] if p.parent == root els
     assert summary['runs']['full']['qualified_runs'] == 360
     assert len(summary['last_edges']) == 14
     assert {x['pass'] for x in summary['last_edges'].values()} == {24}
+    # A repeated count invalidates only post-conditioning paths on this build.
+    invalid = data['conditioning'][1]
+    for count in ('1', data['conditioning'][0]['actual_cumulative'], 'unknown', '3.5'):
+        with patch.dict(invalid, actual_cumulative=count):
+            changed = trials.score(root, 'exact')
+            assert trials.summary(changed)['runs']['full']['qualified_runs'] == 300
+            for r in changed:
+                exposed = r['wear'] == '504' and r['build'] == invalid['build']
+                assert ('conditioning_unverified' in r['path_faults']) == exposed
+    with patch.dict(data['conditioning'][0], actual_cumulative='3'):
+        assert trials.summary(trials.score(root, 'exact'))['runs']['full']['qualified_runs'] == 300
+    observed = next(r for r in records if r['phase'] == 'full')
+    reading = next(r for r in data['reader'] if r['crop'] == observed['crop'])
+    with patch.dict(reading, bits='?'):
+        tally = trials.summary(trials.score(root, 'exact'))['runs']['full']
+        assert tally['ambiguous_runs'] == 1 and tally['missing_runs'] == 0
+        assert tally['qualified_runs'] == 359
+    with patch.dict(reading, bits='01?0110'):
+        rejected(trials.score, root, 'exact')
     selected = next(r for r in records if r['phase'] == 'full' and r['history'] == 'AA')
     run = selected['id']
     ids = {r['crop'] for r in records if r['id'] == run}

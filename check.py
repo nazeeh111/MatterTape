@@ -30,6 +30,50 @@ def decode(mapping, bits):
     return candidates[0] if len(candidates) == 1 else None
 
 
+def reread(candidates, unknown):
+    """Find a smallest nonadaptive set separating the remaining radius-one balls."""
+    constraints = []
+    for a, b in combinations(candidates, 2):
+        differing = {i for i in unknown if a['word'][i-1] != b['word'][i-1]}
+        budget = 2 - len(a['differs']) - len(b['differs'])
+        constraints.append((differing, budget))
+    for size in range(len(unknown)+1):
+        for positions in combinations(unknown, size):
+            if all(len(d.intersection(positions)) > budget for d, budget in constraints):
+                return list(positions)
+    raise ValueError('The lookup does not separate single errors.')
+
+
+def explain(mapping, bits):
+    """Study possible outputs. Never use partial observations as trial evidence."""
+    width = len(next(iter(mapping)))
+    if len(bits) != width or set(bits) - set('01?'):
+        raise ValueError(f'Enter {width} windows in order using 0, 1 or ?. Quote the word in your shell.')
+    candidates = []
+    unknown = [i for i, bit in enumerate(bits, 1) if bit == '?']
+    for word, output in mapping.items():
+        differs = [i for i, (a, b) in enumerate(zip(word, bits, strict=True), 1) if b != '?' and a != b]
+        if len(differs) <= 1:
+            candidates.append(dict(output=output, word=word, differs=differs))
+    value = candidates[0]['output'] if len(candidates) == 1 else None
+    return dict(observed=bits, output=value, candidates=candidates,
+                status='unique' if value else 'ambiguous' if candidates else 'reject',
+                reread=reread(candidates, unknown),
+                assumption='Valid settled word and at most one read error in total. Window numbers start at 1.')
+
+
+def describe(result):
+    lines = [result['assumption'], f"{result['observed']}  /  {result['status'].upper()}"]
+    for item in result['candidates']:
+        positions = ', '.join(map(str, item['differs'])) or 'none'
+        lines.append(f"{item['word']}  {item['output']}  ·  known differences {positions}")
+    if result['reread']:
+        lines.append('Recheck windows ' + ', '.join(map(str, result['reread'])))
+    elif not result['candidates']:
+        lines.append('No valid match. Check orientation and record the complete word again.')
+    return '\n'.join(lines)
+
+
 def read_cases(mapping):
     width = len(next(iter(mapping)))
     for w, value in mapping.items():
@@ -139,21 +183,31 @@ def evidence(path, header, rows, write):
             list(map(str, row)) for row in rows], f'stale log {path}'
 
 
+def program(name):
+    """Verify the released lookup without loading the meshes."""
+    folder = Path('builds', name)
+    source = (folder/'tape.json').read_bytes()
+    m = json.loads((folder/'manifest.json').read_text())
+    assert hashlib.sha256(source).hexdigest() == m['sha256']['tape.json']
+    data = json.loads(source)
+    rows = data['rows']
+    verify_table(folder/'decode.csv', rows)
+    expected = truth(name, data['spec'])
+    assert list(expected) == [row['history'] for row in rows]
+    assert list(expected.values()) == [row['output'] for row in rows]
+    return data, m, expected
+
+
 def check(name, write=False):
     folder = Path('builds', name)
-    data = json.loads((folder/'tape.json').read_text())
-    m = json.loads((folder/'manifest.json').read_text())
+    data, m, expected = program(name)
     assert set(m['sha256']) == {'compiler.py', 'tape_model.py', 'tape.json', 'assembly.step'} | {
         part+'.stl' for part in m['parts']}
     for key, digest in m['sha256'].items():
         path = Path(key) if key.endswith('.py') else folder/key
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, path
-    expected = truth(name, data['spec'])
     H = list(expected)
     rows = data['rows']
-    verify_table(folder/'decode.csv', rows)
-    assert H == [row['history'] for row in rows]
-    assert list(expected.values()) == [row['output'] for row in rows]
     stop, stroke, faces, words, volume = layout(folder, data, m, name)
     n = len(words[0])
     mapping = dict(zip(words, expected.values()))
@@ -202,7 +256,12 @@ def check(name, write=False):
 
 
 def control(name):
-    with Path('builds', name, 'decode.csv').open() as f:
+    table = Path('builds', name, 'decode.csv')
+    if name == 'hand':
+        # Unlike the native controls, this manual layout has no separate proposal.
+        assert hashlib.sha256(table.read_bytes()).hexdigest() == (
+            '7fefe5317e04b183e93a5b4b357c68c112e78e71626fedfd88d4da0e76b46380')
+    with table.open(newline='') as f:
         rows = list(csv.DictReader(f))
     H = histories(3)
     assert [r['history'] for r in rows] == [r['output'] for r in rows] == H
@@ -223,27 +282,52 @@ def control(name):
         else:
             pitch, origin = (5, 10) if name == 'native' else (6, 9)
             close([float(row['x']), float(row['at'])], [pitch*i, origin+pitch*i])
-    print(name, 'code verified', total, 'changes')
+    return rows, total
+
+
+def published_rows(name):
+    if not __debug__:
+        raise ValueError('Run without -O. The lookup requires assertions.')
+    try:
+        if name in CONTROLS:
+            return control(name)[0]
+        if name in BUILDS:
+            return program(name)[0]['rows']
+    except (AssertionError, OSError, ValueError, KeyError, TypeError, IndexError, csv.Error) as exc:
+        raise ValueError(f'Cannot verify {name} lookup. Restore the release files and run check.py.') from exc
+    raise ValueError('Unknown build')
 
 
 def main():
     parser = argparse.ArgumentParser(description="Verify all builds or decode one settled word.")
     parser.add_argument('arm', nargs='?', choices=BUILDS+CONTROLS)
     parser.add_argument('bits', nargs='?', help='type bit 1 first (tape: from the marked B end toward A)')
-    parser.add_argument('--write', action='store_true', help='regenerate derived evidence, then check it')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--write', action='store_true', help='regenerate derived evidence, then check it')
+    mode.add_argument('--explain', action='store_true', help='show matches and windows to reread. Use ? for unknown bits')
+    mode.add_argument('--json', action='store_true', help='emit the same diagnosis as JSON')
     args = parser.parse_args()
     if not __debug__:
         parser.error('Run without -O. The audit requires assertions.')
     if args.arm and (args.bits is None or args.write):
         parser.error('Supply both the arm and bits, or neither to audit all builds.')
+    if not args.arm and (args.explain or args.json):
+        parser.error('Specify the build and observed word.')
     if args.arm:
-        with Path('builds', args.arm, 'decode.csv').open() as f:
-            book = {r['bits']: r['output'] for r in csv.DictReader(f)}
-        print(decode(book, args.bits) or 'REJECT')
+        try:
+            book = {r['bits']: r['output'] for r in published_rows(args.arm)}
+            if args.explain or args.json:
+                result = explain(book, args.bits)
+                print(json.dumps(dict(build=args.arm, **result), indent=2) if args.json else describe(result))
+            else:
+                print(decode(book, args.bits) or 'REJECT')
+        except ValueError as error:
+            parser.error(str(error))
         return
     stats = {name: check(name, args.write) for name in BUILDS}
     for name in CONTROLS:
-        control(name)
+        _, total = control(name)
+        print(name, 'code verified', total, 'changes')
     summary = Path('builds/summary.json')
     if args.write:
         summary.write_text(json.dumps(stats, indent=2)+'\n')
