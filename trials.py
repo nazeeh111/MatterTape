@@ -125,6 +125,22 @@ def indexed(rows, key):
     return result
 
 
+def check_bits(value, width, field):
+    if value not in ('', '?') and (len(value) != width or set(value)-set('01')):
+        raise ValueError(f'{field} requires {width} binary digits, ? or a blank.')
+
+
+def gaps(sheet, row, fields):
+    """Report only the field and reason, without logging a value or locator."""
+    result = set()
+    for key in fields.split():
+        value = row[key].strip()
+        if value in ('', '?'):
+            state = 'missing' if not value else 'ambiguous'
+            result.add(f'{state}/{sheet}.{key}')
+    return result
+
+
 def classify(row, word_by_x, meaning, book, limit):
     """Separate wrong writes, wrong optics and blind read errors. Allow missing layers."""
     x = number(row['x_mm'])
@@ -133,9 +149,8 @@ def classify(row, word_by_x, meaning, book, limit):
     target, truth = meaning[row['history']]
     optical, read = row['optical_bits'], row['bits']
     width = len(next(iter(book)))
-    for s in (optical, read):
-        if s not in ('', '?') and (len(s) != width or set(s)-set('01')):
-            raise ValueError(f"Use {width} binary digits, ? or a blank")
+    check_bits(optical, width, 'metrology.csv optical_bits')
+    check_bits(read, width, 'reader.csv bits')
     known = optical not in ('', '?')
     measured = read not in ('', '?')
     errors = dist(optical, read) if known and measured else None
@@ -178,11 +193,15 @@ def assess_path(job, steps, reset, meaning, book, arm):
     work = number(reset.get('work_mJ'))
     zero_ok = (zero is not None and abs(zero) <= min(limit, .10)+1e-8
                and reset.get('zero_bits') == zero_word)
+    check_bits(reset['zero_bits'], len(zero_word), 'reset.csv zero_bits')
+    incomplete = gaps('reset', reset, 'work_mJ zero_mm zero_bits trace')
     failures = []
     if not zero_ok:
         failures.append('reset_or_missing_zero')
-    if work is None or work < 0 or not present(reset.get('trace')):
-        failures.append('missing_reset_work')
+    if work is not None and work < 0:
+        failures.append('invalid_reset_work')
+    for state in {key.split('/')[0] for key in incomplete}:
+        failures.append(state+'_reset_evidence')
     h = ''
     observations = []
     keys = job['history'].strip('-')+job['probe'].strip('-')
@@ -205,8 +224,13 @@ def assess_path(job, steps, reset, meaning, book, arm):
         feasible = parent_valid and start is not None and abs(start-parent) <= limit+1e-8
         if not feasible:
             fail.append('upstream')
-        if None in (start, travel, rate, held, released, force, pickups, home) or not present(r.get('video')):
-            fail.append('missing_stroke_evidence')
+        if r['assisted'] not in ('0', '1', '', '?'):
+            raise ValueError('strokes.csv assisted requires 0, 1, ? or a blank.')
+        absent = gaps('strokes', r,
+                      'start_mm peak_mm rate_mm_s held_mm released_mm peak_N pickups home_s assisted video')
+        incomplete.update(absent)
+        for state in sorted({key.split('/')[0] for key in absent}):
+            fail.append(state+'_stroke_evidence')
         if travel is not None and abs(travel-span*(int(job['percent']) if probe else 100)/100) > .100001:
             fail.append('travel')
         if rate is not None and abs(rate-desired_rate) > desired_rate*.2:
@@ -237,7 +261,7 @@ def assess_path(job, steps, reset, meaning, book, arm):
         failures.extend(fail)
         parent_valid = feasible and released is not None and abs(released-expected) <= limit+1e-8
     return dict(zero_ok=zero_ok, reset_work_mJ=work, path=observations,
-                path_faults=sorted(set(failures)), path_pass=not failures)
+                path_faults=sorted(set(failures)), path_pass=not failures, path_gaps=sorted(incomplete))
 
 
 def score(folder, arm):
@@ -281,34 +305,42 @@ def score(folder, arm):
     if delays != expected_delays:
         raise ValueError('Delay plan changed')
     conditioning = defaultdict(list)
+    condition_gaps = defaultdict(set)
     for r in load(folder/'conditioning.csv'):
         if arm == 'fixture' or r['build'] not in ('1', '2', '3'):
             raise ValueError('Unexpected conditioning build')
         conditioning[r['build']].append(r)
+        condition_gaps[r['build']].update(gaps('conditioning', r, 'completed_strokes actual_cumulative video'))
     paths, prior = {}, Counter()
     for i, job in jobs.items():
         steps = sorted(strokes[i], key=lambda s: int(s['step']))
         result = assess_path(job, steps, resets[i], meaning, book, arm)
         paths[i] = result
-        # Only confirmed full paths give a defensible pre-conditioning lower bound.
-        if job['wear'] == '0' and job['phase'] == 'full' and result['path_pass']:
-            prior[job['build']] += len(steps)
+        # Complete prefix presses in a partial challenge count too. A probe
+        # never adds to this lower bound, even when it elicits a pickup.
+        if job['wear'] == '0':
+            prior[job['build']] += sum(not s['probe'] and s['conditional_pass'] is True
+                                       for s in result['path'])
     verified = {b for b, rows in conditioning.items() if verified_conditioning(rows, prior[b])}
     for i, job in jobs.items():
         if job['wear'] == '504' and job['build'] not in verified:
             paths[i]['path_faults'].append('conditioning_unverified')
             paths[i]['path_pass'] = False
+            paths[i]['path_gaps'].extend(sorted(condition_gaps[job['build']]))
     records = []
     for crop, r in links.items():
         row = {**jobs[r['id']], **r, **reads[crop], **met[crop]}
-        values = [row[k] for k in ('x_mm', 'optical_bits', 'bits')]
-        status = 'missing' if not all(values) else 'ambiguous' if '?' in values else 'scored'
         obs = classify(row, byx, meaning, book, LIMIT.get(arm, .5))
         path = paths[r['id']]
-        qualified = bool(status == 'scored' and path['path_pass'] and present(row['video']) and
+        incomplete = gaps('reader', row, 'bits') | gaps('metrology', row, 'x_mm optical_bits video')
+        kinds = {item.split('/')[0] for item in incomplete.union(path['path_gaps'])}
+        obs['ambiguous'] = 'ambiguous' in kinds
+        status = 'missing' if 'missing' in kinds else 'ambiguous' if obs['ambiguous'] else 'scored'
+        qualified = bool(status == 'scored' and path['path_pass'] and
                          obs['correct'] and not obs['wrong_position'] and obs['display_fault'] is False
                          and obs['read_errors'] is not None and obs['read_errors'] <= 1)
-        records.append(dict(**row, status=status, **obs, **path, qualified=qualified))
+        records.append(dict(**row, status=status, crop_gaps=sorted(incomplete),
+                            **obs, **path, qualified=qualified))
     return records
 
 
@@ -320,6 +352,7 @@ def summary(records):
     faults, pairs, repeated, edges = Counter(), Counter(), Counter(), defaultdict(Counter)
     groups = defaultdict(Counter)
     totals = defaultdict(Counter)
+    evidence_gaps = Counter()
     for rows in runs.values():
         rows.sort(key=lambda r: int(r['seconds']))
         job = rows[0]
@@ -328,6 +361,8 @@ def summary(records):
         totals[phase]['missing_runs'] += any(r['status'] == 'missing' for r in rows)
         totals[phase]['ambiguous_runs'] += any(r['ambiguous'] for r in rows)
         totals[phase]['qualified_runs'] += all(r['qualified'] for r in rows)
+        reasons = set(job.get('path_gaps', ())).union(*(r.get('crop_gaps', ()) for r in rows))
+        evidence_gaps.update(phase+'/'+reason for reason in sorted(reasons))
         faults.update(phase+'/'+reason for reason in job['path_faults'])
         if job['path'] and phase != 'partial':
             last = job['path'][-1]
@@ -349,7 +384,7 @@ def summary(records):
             for k in ('wrong_position', 'display_fault', 'multiple', 'ambiguous', 'rejected',
                       'miscorrected', 'wrong_label'):
                 g[k] += r[k] is True
-    return dict(runs=totals, path_faults=faults, last_edges=edges, crops_by_condition=groups,
+    return dict(runs=totals, evidence_gaps=evidence_gaps, path_faults=faults, last_edges=edges, crops_by_condition=groups,
                 same_frame_pairs=pairs, same_bit_across_delays=repeated)
 
 

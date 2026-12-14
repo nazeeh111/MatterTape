@@ -186,6 +186,17 @@ with patch.object(trials, 'load', lambda p: data[p.stem] if p.parent == root els
                 assert ('conditioning_unverified' in r['path_faults']) == exposed
     with patch.dict(data['conditioning'][0], actual_cumulative='3'):
         assert trials.summary(trials.score(root, 'exact'))['runs']['full']['qualified_runs'] == 300
+    # The 136 complete-history strokes and 60 prefix strokes before probes
+    # count even when the 42 probes are omitted from this conservative bound.
+    first = data['conditioning'][0]
+    assert first['actual_cumulative'] == '241'
+    for count, expected in (('139', 300), ('198', 300), ('199', 360), ('241', 360)):
+        with patch.dict(first, actual_cumulative=count):
+            changed = trials.score(root, 'exact')
+            assert trials.summary(changed)['runs']['full']['qualified_runs'] == expected
+            for r in changed:
+                exposed = expected == 300 and r['wear'] == '504' and r['build'] == first['build']
+                assert ('conditioning_unverified' in r['path_faults']) == exposed
     observed = next(r for r in records if r['phase'] == 'full')
     reading = next(r for r in data['reader'] if r['crop'] == observed['crop'])
     with patch.dict(reading, bits='?'):
@@ -198,6 +209,31 @@ with patch.object(trials, 'load', lambda p: data[p.stem] if p.parent == root els
     run = selected['id']
     ids = {r['crop'] for r in records if r['id'] == run}
     second = next(r for r in data['strokes'] if r['id'] == run and r['step'] == '2')
+    measurement = next(r for r in data['metrology'] if r['crop'] == selected['crop'])
+    reset = next(r for r in data['reset'] if r['id'] == run)
+    for item, field, value, source, reason in (
+            (measurement, 'video', '', 'metrology', 'missing'),
+            (measurement, 'video', '?', 'metrology', 'ambiguous'),
+            (second, 'peak_N', '?', 'strokes', 'ambiguous'),
+            (second, 'video', ' ', 'strokes', 'missing'),
+            (reset, 'trace', ' ', 'reset', 'missing'),
+            (reset, 'zero_bits', '?', 'reset', 'ambiguous')):
+        with patch.dict(item, {field:value}):
+            changed = trials.score(root, 'exact')
+            bad = next(r for r in changed if r['crop'] == selected['crop'])
+            tally = trials.summary(changed)
+            runs = tally['runs']['full']
+            assert bad['status'] == reason and not bad['qualified']
+            assert runs['qualified_runs'] == 359 and runs[reason+'_runs'] == 1
+            assert runs['missing_runs'] + runs['ambiguous_runs'] == 1
+            assert tally['evidence_gaps'] == {f'full/{reason}/{source}.{field}':1}
+    with patch.dict(measurement, video=''), patch.dict(second, peak_N='?'):
+        tally = trials.summary(trials.score(root, 'exact'))
+        assert tally['runs']['full']['missing_runs'] == tally['runs']['full']['ambiguous_runs'] == 1
+        assert tally['runs']['full']['qualified_runs'] == 359
+        assert tally['evidence_gaps'] == {'full/missing/metrology.video':1,
+                                          'full/ambiguous/strokes.peak_N':1}
+    print('PASS • conditioning lower bound, evidence locators and overlapping gaps by run')
     second.update(released_mm='30', peak_N='5.3')
     for r in data['reader']:
         if r['crop'] in ids:
