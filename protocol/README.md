@@ -54,6 +54,20 @@ python3 trials.py summary protocol/study-exact exact > protocol/study-exact/repo
 * **Wear** between stages adds 504 full strokes per build. Do 21 rounds of all eight triples, resetting each triple. Record completion, actual cumulative strokes including setup and tests, failures, temperature and humidity. Wear denotes extra conditioning strokes. Record chronology, jams and any changes in timing or friction.
 * **Delays** use synchronized crops at 2 and 60 s after release. Include 1 h for A, AA, ABA and BAA at each slow second mount. Empty runs start from reset release. Do not touch between reads. There are 360 full histories (24 per history), 252 partial challenges and 1,248 crops per arm. A crop is not an independent print.
 
+## Reading a synthetic summary
+
+```sh
+python3 trials.py summary protocol/example exact
+```
+
+The public sheets contain the plan and blank observations. Expect 360 scheduled full runs, 360 missing and zero qualified. Keep the generated headers and every planned row. Put `?` alone in an ambiguous field. A mixture of bits and question marks belongs only in the separate study decoder. Do not use it to fill the sheets.
+
+A crop is `missing` when required evidence is blank. Otherwise it is `ambiguous` when a value is `?`. These checks include the metrology video, reset and stroke evidence, and the conditioning sheets for later runs. Neither status qualifies. The summary counts a run once in each applicable category. A missing video and an uncertain force on the same run increase both counts. Check `evidence_gaps` for the phase, reason, sheet and field. For example, `full/missing/metrology.video` counts full runs missing a locator at one or more delays.
+
+Use `0` or `1` in `strokes.csv` for known assistance, and a complete binary word in `reset.csv` for a known zero reading. Malformed fields stop scoring and name the sheet and field. Correct the transcription from the retained source before retrying.
+
+For each build the scorer checks the conditioning sequence once. The first cumulative total must include at least every confirmed full press before conditioning, including the prefixes of partial challenges, and the first completed triple. In the fully completed synthetic example, 136 presses in full paths plus 60 full prefix presses and the first three conditioning strokes give a lower bound of 199. The example records 241 because it also counts 42 partial probes. Each subsequent completed triple adds at least three. A gap can reflect other documented work. A repeated count, missing triple or absent locator flags `conditioning_unverified` for that build’s conditioned runs. Chronology and the actual totals still require independent checking.
+
 ## Attribution and decision
 
 The scorer checks the schedule, joins, limits and observations, while the coordinator must verify actual footage, calibration, dwell, timestamps, mounting and trace contents. Missing files, questionable evidence or uncertainty across a threshold require manual qualification. Do not infer a physical pass from the presence of a file locator.

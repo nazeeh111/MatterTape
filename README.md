@@ -25,6 +25,34 @@ python3 tests.py
 
 The first three answers are `ABA`, `BAA` and `REJECT`. The fourth command audits the shipped files **before** regenerating anything. The replay follows contacts from the rack meshes. A dash means the empty history. [All 120 corrected readings](builds/exact/readouts.csv) include each clean case as flip 0. [All 14 transitions](builds/exact/edges.csv) start separately at their assigned parent.
 
+### Which window resolves the reading?
+
+Use the study decoder on public examples. Quote a pattern containing `?` so the shell passes it unchanged.
+
+```sh
+python3 check.py exact '01?0110' --explain
+python3 check.py exact '01?0110' --json
+python3 check.py ring 0011001 --explain
+```
+
+| Possible output | Stored word | Known difference | Window 3 |
+|---|---|---|---|
+| ABA | `1100110` | 1 | 0 |
+| BAA | `0110100` | 6 | 1 |
+
+**Recheck window 3.** Both candidates have already used their one allowed mismatch. Reading 0 leaves ABA, and reading 1 leaves BAA. The ring example has a unique output, blue. Several histories can produce that color.
+
+The plain command still requires a complete binary word. Both diagnostic modes assume a valid settled word and at most one error across **all** observed windows, including any reread. A partial word can have zero, one or several compatible outputs. In JSON, `output` is null unless it is unique. Differences and reread positions start at 1. Keep diagnostics out of the [blind reader workflow](protocol/README.md).
+
+<details>
+<summary>How does the decoder choose a minimum set?</summary>
+
+Start with every stored word differing at most once on known positions. A candidate with one difference has no spare error left. A candidate with none has one. On a selected set of unknown windows, two candidates remain confusable exactly when the number of positions on which they differ is at most the sum of their remaining budgets. In that case, partition those differences between the two budgets to form a shared observation. Conversely, every shared observation must spend at least one of the two budgets at each differing position.
+
+The decoder tries subsets in order of increasing size and stops at the first separating every pair. This gives a smallest fixed set to read together, conditional on the assumptions. The original [distance-three guarantee](https://ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/mit18_200_s24_lec21-22.pdf) ensures that reading every unknown window suffices. For related background see [list decoding](https://www.cs.cmu.edu/~venkatg/teaching/au18-coding-theory/lec-scribes/list-decoding.pdf). Run `python3 test_readout.py` to check all 2,187 seven-window patterns against explicit completions for each seven-window build and control.
+
+</details>
+
 ## How a press writes
 
 Both pads slide to the right. The current rack position determines how far each hook travels before it meets its first square tooth face. The remaining stroke carries the strip to a stop-referenced coordinate. The opposite hook must ride over sloping backs. On release a band recharged by the press must return the pad while a brake holds the strip. The fixed mask exposes one row of prewritten marks. There is no separate counter, clock, battery, motor or sensor in the writer.
